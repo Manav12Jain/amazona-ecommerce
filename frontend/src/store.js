@@ -1,5 +1,6 @@
 import { createStore, compose, applyMiddleware, combineReducers } from 'redux';
 import thunk from 'redux-thunk';
+import { readStoredValue } from './utils/storage';
 import { cartReducer } from './reducers/cartReducers';
 import {
   orderCreateReducer,
@@ -34,18 +35,12 @@ import {
 
 const initialState = {
   userSignin: {
-    userInfo: localStorage.getItem('userInfo')
-      ? JSON.parse(localStorage.getItem('userInfo'))
-      : null,
+    userInfo: readStoredValue('userInfo', null),
   },
   cart: {
-    cartItems: localStorage.getItem('cartItems')
-      ? JSON.parse(localStorage.getItem('cartItems'))
-      : [],
-    shippingAddress: localStorage.getItem('shippingAddress')
-      ? JSON.parse(localStorage.getItem('shippingAddress'))
-      : {},
-    paymentMethod: 'PayPal',
+    cartItems: readStoredValue('cartItems', []),
+    shippingAddress: readStoredValue('shippingAddress', {}),
+    paymentMethod: sessionStorage.getItem('checkoutMethod') || 'PayPal',
   },
 };
 const reducer = combineReducers({

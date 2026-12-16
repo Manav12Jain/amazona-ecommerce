@@ -1,14 +1,17 @@
+import { useSaleRefresh } from '../shopping/SaleClock';
 import React, { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { Link, useParams, useNavigate } from 'react-router-dom';
+import SearchFilters from '../components/SearchFilters';
+import { resultsPath } from '../utils/discovery';
+import { Link, useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { listProducts } from '../actions/productActions';
 import LoadingBox from '../components/LoadingBox';
 import MessageBox from '../components/MessageBox';
 import Product from '../components/Product';
 import Rating from '../components/Rating';
-import { prices, ratings } from '../utils';
+import { prices, ratings } from '../constants/searchFilters';
 
-export default function SearchScreen(props) {
+export default function SearchScreen() {
   const navigate = useNavigate();
   const {
     name = 'all',
@@ -19,9 +22,15 @@ export default function SearchScreen(props) {
     order = 'newest',
     pageNumber = 1,
   } = useParams();
+  const [query] = useSearchParams();
+  const brand = query.get('brand') || '';
+  const size = query.get('size') || '';
+  const discount = query.get('discount') || '';
+  const availability = query.get('availability') || '';
+  const saleRevision = useSaleRefresh();
   const dispatch = useDispatch();
   const productList = useSelector((state) => state.productList);
-  const { loading, error, products, page, pages } = productList;
+  const { loading, error, products, page, pages, count } = productList;
 
   const productCategoryList = useSelector((state) => state.productCategoryList);
   const {
@@ -32,7 +41,7 @@ export default function SearchScreen(props) {
   useEffect(() => {
     dispatch(
       listProducts({
-        pageNumber,
+        pageNumber, brand, size, discount, availability,
         name: name !== 'all' ? name : '',
         category: category !== 'all' ? category : '',
         min,
@@ -41,27 +50,21 @@ export default function SearchScreen(props) {
         order,
       })
     );
-  }, [category, dispatch, max, min, name, order, rating, pageNumber]);
+  }, [category, dispatch, max, min, name, order, rating, pageNumber, brand, size, discount, availability, saleRevision]);
 
-  const getFilterUrl = (filter) => {
-    const filterPage = filter.page || pageNumber;
-    const filterCategory = filter.category || category;
-    const filterName = filter.name || name;
-    const filterRating = filter.rating || rating;
-    const sortOrder = filter.order || order;
-    const filterMin = filter.min ? filter.min : filter.min === 0 ? 0 : min;
-    const filterMax = filter.max ? filter.max : filter.max === 0 ? 0 : max;
-    return `/search/category/${filterCategory}/name/${filterName}/min/${filterMin}/max/${filterMax}/rating/${filterRating}/order/${sortOrder}/pageNumber/${filterPage}`;
-  };
+  const options = { brand, size, discount, availability };
+  const getFilterUrl = (update) => resultsPath({
+    name, category, min, max, rating, order, ...options,
+  }, update);
   return (
     <div className="search-page">
       <div className="row">
         {loading ? (
-          <LoadingBox></LoadingBox>
+          <LoadingBox />
         ) : error ? (
           <MessageBox variant="danger">{error}</MessageBox>
         ) : (
-          <div>{products.length} Results</div>
+          <div>{count ?? products.length} {(count ?? products.length) === 1 ? 'Result' : 'Results'}</div>
         )}
         <div>
           Sort by{' '}
@@ -80,10 +83,10 @@ export default function SearchScreen(props) {
       </div>
       <div className="row top">
         <div className="col-1">
-          <h3>Department</h3>
           <div>
+            <h3>Department</h3>
             {loadingCategories ? (
-              <LoadingBox></LoadingBox>
+              <LoadingBox />
             ) : errorCategories ? (
               <MessageBox variant="danger">{errorCategories}</MessageBox>
             ) : (
@@ -141,10 +144,11 @@ export default function SearchScreen(props) {
               ))}
             </ul>
           </div>
+          <SearchFilters values={options} url={getFilterUrl} />
         </div>
         <div className="col-3">
           {loading ? (
-            <LoadingBox></LoadingBox>
+            <LoadingBox />
           ) : error ? (
             <MessageBox variant="danger">{error}</MessageBox>
           ) : (
@@ -154,7 +158,7 @@ export default function SearchScreen(props) {
               )}
               <div className="row center">
                 {products.map((product) => (
-                  <Product key={product._id} product={product}></Product>
+                  <Product key={product._id} product={product} size={size} availability={availability} />
                 ))}
               </div>
               <div className="row center pagination">

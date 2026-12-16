@@ -1,23 +1,59 @@
+import Workspace from '../business/Workspace';
 import React, { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import Chart from 'react-google-charts';
+import GoogleChart from 'react-google-charts';
+import ExternalWidget from '../components/ExternalWidget';
 import { summaryOrder } from '../actions/orderActions';
 import LoadingBox from '../components/LoadingBox';
 import MessageBox from '../components/MessageBox';
 
-export default function DashboardScreen() {
+function Chart(props) {
+  // The script loader caches download errors for the lifetime of the document.
+  const fallback = (
+    <MessageBox>
+      <span role="alert">This chart couldn’t load.</span>{' '}
+      <button className="list-link" type="button" onClick={() => window.location.reload()}>
+        Reload dashboard
+      </button>
+    </MessageBox>
+  );
+  return (
+    <ExternalWidget fallback={fallback}>
+      {(ready, fail) => (
+        <GoogleChart {...props} errorElement={fallback} chartEvents={[
+          { eventName: 'ready', callback: ready },
+          { eventName: 'error', callback: fail },
+        ]} />
+      )}
+    </ExternalWidget>
+  );
+}
+
+export default function DashboardScreen({ seller = false }) {
   const orderSummary = useSelector((state) => state.orderSummary);
   const { loading, summary, error } = orderSummary;
 
   const dispatch = useDispatch();
 
   useEffect(() => {
-    dispatch(summaryOrder());
-  }, [dispatch]);
+    if (!seller) dispatch(summaryOrder());
+  }, [dispatch, seller]);
+
+  if (seller) return (
+    <div className="admin-dashboard">
+      <div className="dashboard-header">
+        <div>
+          <div className="dashboard-eyebrow">SELLER PANEL</div>
+          <h1>Dashboard</h1>
+          <p>Sales, inventory and customer returns for your store.</p>
+        </div>
+      </div>
+      <Workspace seller />
+    </div>
+  );
 
   return (
     <div className="admin-dashboard">
-      {/* PAGE HEADER */}
       <div className="dashboard-header">
         <div>
           <div className="dashboard-eyebrow">ADMIN PANEL</div>
@@ -30,16 +66,14 @@ export default function DashboardScreen() {
           Store Overview
         </div>
       </div>
-
+      <Workspace>
       {loading ? (
         <LoadingBox />
       ) : error ? (
         <MessageBox variant="danger">{error}</MessageBox>
       ) : (
         <>
-          {/* SUMMARY CARDS */}
           <div className="dashboard-summary">
-            {/* USERS */}
             <div className="dashboard-card">
               <div className="dashboard-card-top">
                 <div>
@@ -50,7 +84,6 @@ export default function DashboardScreen() {
                       : 0}
                   </h2>
                 </div>
-
                 <div className="dashboard-icon users-icon">
                   <i className="fa fa-users"></i>
                 </div>
@@ -61,7 +94,6 @@ export default function DashboardScreen() {
               </div>
             </div>
 
-            {/* ORDERS */}
             <div className="dashboard-card">
               <div className="dashboard-card-top">
                 <div>
@@ -72,7 +104,6 @@ export default function DashboardScreen() {
                       : 0}
                   </h2>
                 </div>
-
                 <div className="dashboard-icon orders-icon">
                   <i className="fa fa-shopping-cart"></i>
                 </div>
@@ -83,7 +114,6 @@ export default function DashboardScreen() {
               </div>
             </div>
 
-            {/* SALES */}
             <div className="dashboard-card">
               <div className="dashboard-card-top">
                 <div>
@@ -95,7 +125,6 @@ export default function DashboardScreen() {
                       : '0.00'}
                   </h2>
                 </div>
-
                 <div className="dashboard-icon sales-icon">
                   <i className="fa fa-money"></i>
                 </div>
@@ -107,13 +136,10 @@ export default function DashboardScreen() {
             </div>
           </div>
 
-          {/* SALES CHART */}
           <div className="dashboard-section">
             <div className="dashboard-section-header">
               <div>
-                <div className="dashboard-section-eyebrow">
-                  PERFORMANCE
-                </div>
+                <div className="dashboard-section-eyebrow">PERFORMANCE</div>
                 <h2>Sales Overview</h2>
                 <p>Daily sales performance of your store.</p>
               </div>
@@ -165,13 +191,10 @@ export default function DashboardScreen() {
             </div>
           </div>
 
-          {/* CATEGORY CHART */}
           <div className="dashboard-section">
             <div className="dashboard-section-header">
               <div>
-                <div className="dashboard-section-eyebrow">
-                  INVENTORY
-                </div>
+                <div className="dashboard-section-eyebrow">INVENTORY</div>
                 <h2>Product Categories</h2>
                 <p>Distribution of products across categories.</p>
               </div>
@@ -218,6 +241,7 @@ export default function DashboardScreen() {
           </div>
         </>
       )}
+      </Workspace>
     </div>
   );
 }

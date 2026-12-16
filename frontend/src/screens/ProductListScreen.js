@@ -56,6 +56,7 @@ export default function ProductListScreen() {
 
     dispatch(
       listProducts({
+        manage: true,
         seller: sellerMode ? userInfo._id : '',
         pageNumber,
       })
@@ -83,21 +84,14 @@ export default function ProductListScreen() {
 
   return (
     <div className="admin-products-page">
-
-      {/* HEADER */}
       <div className="products-page-header">
         <div>
           <div className="products-eyebrow">
             {sellerMode ? 'SELLER PANEL' : 'ADMIN PANEL'}
           </div>
-
           <h1>Products</h1>
-
-          <p>
-            Manage your products, pricing, categories and inventory.
-          </p>
+          <p>Manage your products, pricing, categories and inventory.</p>
         </div>
-
         <button
           type="button"
           className="create-product-button"
@@ -108,52 +102,32 @@ export default function ProductListScreen() {
           {loadingCreate ? 'Creating...' : 'Create Product'}
         </button>
       </div>
-
-      {/* STATUS MESSAGES */}
       {loadingDelete && <LoadingBox />}
-
       {errorDelete && (
-        <MessageBox variant="danger">
-          {errorDelete}
-        </MessageBox>
+        <MessageBox variant="danger">{errorDelete}</MessageBox>
       )}
-
       {loadingCreate && !errorCreate && <LoadingBox />}
-
       {errorCreate && (
-        <MessageBox variant="danger">
-          {errorCreate}
-        </MessageBox>
+        <MessageBox variant="danger">{errorCreate}</MessageBox>
       )}
-
-      {/* PRODUCTS */}
       {loading ? (
         <LoadingBox />
       ) : error ? (
-        <MessageBox variant="danger">
-          {error}
-        </MessageBox>
+        <MessageBox variant="danger">{error}</MessageBox>
       ) : (
         <>
-          {/* PRODUCT COUNT */}
           <div className="products-toolbar">
             <div>
-              <strong>
-                {products.length}
-              </strong>{' '}
+              <strong>{products.length}</strong>{' '}
               products shown
             </div>
 
-            <div className="products-page-info">
-              Page {page} of {pages}
-            </div>
+            <div className="products-page-info">Page {page} of {pages}</div>
           </div>
 
-          {/* PRODUCT TABLE */}
           <div className="products-table-card">
             <div className="products-table-wrapper">
               <table className="products-table">
-
                 <thead>
                   <tr>
                     <th>PRODUCT</th>
@@ -163,7 +137,6 @@ export default function ProductListScreen() {
                     <th>ACTIONS</th>
                   </tr>
                 </thead>
-
                 <tbody>
                   {products.length === 0 ? (
                     <tr>
@@ -174,22 +147,15 @@ export default function ProductListScreen() {
                         <div className="empty-products-icon">
                           <i className="fa fa-cube"></i>
                         </div>
-
                         <strong>No products found</strong>
-
-                        <span>
-                          Create your first product to get started.
-                        </span>
+                        <span>Create your first product to get started.</span>
                       </td>
                     </tr>
                   ) : (
                     products.map((product) => (
                       <tr key={product._id}>
-
-                        {/* PRODUCT */}
                         <td>
                           <div className="product-name-cell">
-
                             <div className="product-image-wrapper">
                               <img
                                 src={product.image}
@@ -197,43 +163,33 @@ export default function ProductListScreen() {
                                 className="product-list-image"
                               />
                             </div>
-
                             <div className="product-name-info">
                               <strong>{product.name}</strong>
-
-                              <span>
-                                ID: {product._id.substring(0, 8)}...
+                              {product.publication && <span>{product.publication}</span>}
+                              <span>ID: {product._id.substring(0, 8)}...</span>
+                              <span className={product.countInStock <= 5 ? 'stock-warning' : ''}>
+                                {product.countInStock === 0 ? 'Out of stock' :
+                                  (product.countInStock <= 5 ? 'Low stock · ' : 'In stock · ') + product.countInStock}
                               </span>
+                              {product.variants?.filter((row) => row.countInStock <= 5).map((row) => (
+                                <span className="stock-warning" key={row._id}>{row.label} · {row.countInStock} left</span>
+                              ))}
                             </div>
-
                           </div>
                         </td>
-
-                        {/* PRICE */}
                         <td>
                           <strong className="product-price">
                             ${Number(product.price).toFixed(2)}
                           </strong>
                         </td>
-
-                        {/* CATEGORY */}
                         <td>
-                          <span className="product-category">
-                            {product.category}
-                          </span>
+                          <span className="product-category">{product.category}</span>
                         </td>
-
-                        {/* BRAND */}
                         <td>
-                          <span className="product-brand">
-                            {product.brand}
-                          </span>
+                          <span className="product-brand">{product.brand}</span>
                         </td>
-
-                        {/* ACTIONS */}
                         <td>
                           <div className="product-actions">
-
                             <button
                               type="button"
                               className="product-action edit-action"
@@ -246,37 +202,28 @@ export default function ProductListScreen() {
                               <i className="fa fa-pencil"></i>
                               Edit
                             </button>
-
-                            <button
-                              type="button"
-                              className="product-action delete-action"
-                              onClick={() =>
-                                deleteHandler(product)
-                              }
-                            >
-                              <i className="fa fa-trash"></i>
-                              Delete
-                            </button>
-
+                            {userInfo.isAdmin && (
+                              <button
+                                type="button"
+                                className="product-action delete-action"
+                                onClick={() => deleteHandler(product)}
+                              >
+                                <i className="fa fa-trash"></i>
+                                Delete
+                              </button>
+                            )}
                           </div>
                         </td>
-
                       </tr>
                     ))
                   )}
                 </tbody>
-
               </table>
             </div>
           </div>
-
-          {/* PAGINATION */}
           {pages > 1 && (
             <div className="products-pagination">
-
-              <span className="pagination-label">
-                Pages
-              </span>
+              <span className="pagination-label">Pages</span>
 
               <div className="pagination-buttons">
                 {[...Array(pages).keys()].map((x) => (
@@ -287,16 +234,14 @@ export default function ProductListScreen() {
                         : 'pagination-number'
                     }
                     key={x + 1}
-                    to={`/productlist/pageNumber/${x + 1}`}
+                    to={`/productlist${sellerMode ? '/seller' : ''}/pageNumber/${x + 1}`}
                   >
                     {x + 1}
                   </Link>
                 ))}
               </div>
-
             </div>
           )}
-
         </>
       )}
     </div>

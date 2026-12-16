@@ -1,10 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import socketIOClient from 'socket.io-client';
-
-const ENDPOINT =
-  window.location.host.indexOf('localhost') >= 0
-    ? 'http://127.0.0.1:5000'
-    : window.location.host;
+import ChatMessages from './ChatMessages';
+import { connectChat, loginToChat, scrollMessages } from '../utils/chat';
 
 export default function ChatBox(props) {
   const { userInfo } = props;
@@ -17,19 +13,9 @@ export default function ChatBox(props) {
   ]);
 
   useEffect(() => {
-    if (uiMessagesRef.current) {
-      uiMessagesRef.current.scrollBy({
-        top: uiMessagesRef.current.clientHeight,
-        left: 0,
-        behavior: 'smooth',
-      });
-    }
+    scrollMessages(uiMessagesRef.current);
     if (socket) {
-      socket.emit('onLogin', {
-        _id: userInfo._id,
-        name: userInfo.name,
-        isAdmin: userInfo.isAdmin,
-      });
+      loginToChat(socket, userInfo);
       socket.on('message', (data) => {
         setMessages([...messages, { body: data.body, name: data.name }]);
       });
@@ -38,9 +24,7 @@ export default function ChatBox(props) {
 
   const supportHandler = () => {
     setIsOpen(true);
-    console.log(ENDPOINT);
-    const sk = socketIOClient(ENDPOINT);
-    setSocket(sk);
+    setSocket(connectChat());
   };
   const submitHandler = (e) => {
     e.preventDefault();
@@ -76,24 +60,13 @@ export default function ChatBox(props) {
               <i className="fa fa-close" />
             </button>
           </div>
-          <ul ref={uiMessagesRef}>
-            {messages.map((msg, index) => (
-              <li key={index}>
-                <strong>{`${msg.name}: `}</strong> {msg.body}
-              </li>
-            ))}
-          </ul>
-          <div>
-            <form onSubmit={submitHandler} className="row">
-              <input
-                value={messageBody}
-                onChange={(e) => setMessageBody(e.target.value)}
-                type="text"
-                placeholder="type message"
-              />
-              <button type="submit">Send</button>
-            </form>
-          </div>
+          <ChatMessages
+            listRef={uiMessagesRef}
+            messages={messages}
+            messageBody={messageBody}
+            setMessageBody={setMessageBody}
+            onSubmit={submitHandler}
+          />
         </div>
       )}
     </div>

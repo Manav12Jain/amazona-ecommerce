@@ -1,22 +1,20 @@
 import multer from 'multer';
 import express from 'express';
-import { isAuth } from '../utils.js';
+import wrap from 'express-async-handler';
+import { isAuth, isSellerOrAdmin } from '../utils.js';
+import { check } from '../checkout/pricing.js';
+import { optimizeImage, storeImage } from '../runtime/images.js';
 
 const uploadRouter = express.Router();
-
-const storage = multer.diskStorage({
-  destination(req, file, cb) {
-    cb(null, 'uploads/');
-  },
-  filename(req, file, cb) {
-    cb(null, `${Date.now()}.jpg`);
-  },
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { files: 1, fields: 0, parts: 2, fileSize: 8 * 1024 * 1024 },
 });
 
-const upload = multer({ storage });
-
-uploadRouter.post('/', isAuth, upload.single('image'), (req, res) => {
-  res.send(`/${req.file.path}`);
-});
+uploadRouter.post('/', isAuth, isSellerOrAdmin, upload.single('image'), wrap(async (req, res) => {
+  check(req.file?.buffer?.length, 'Choose an image to upload.');
+  const image = await optimizeImage(req.file.buffer);
+  res.type('text/plain').send(await storeImage(image));
+}));
 
 export default uploadRouter;

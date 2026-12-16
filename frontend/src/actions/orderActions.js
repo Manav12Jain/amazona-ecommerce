@@ -1,4 +1,6 @@
 import Axios from 'axios';
+import { authConfig, getErrorMessage } from '../utils/api';
+import { clearCart } from '../utils/storage';
 import { CART_EMPTY } from '../constants/cartConstants';
 import {
   ORDER_CREATE_FAIL,
@@ -26,169 +28,121 @@ import {
   ORDER_SUMMARY_SUCCESS,
 } from '../constants/orderConstants';
 
-export const createOrder = (order) => async (dispatch, getState) => {
+export const createOrder = (order, { preserveCart = false } = {}) => async (dispatch, getState) => {
   dispatch({ type: ORDER_CREATE_REQUEST, payload: order });
   try {
-    const {
-      userSignin: { userInfo },
-    } = getState();
-    const { data } = await Axios.post('/api/orders', order, {
-      headers: {
-        Authorization: `Bearer ${userInfo.token}`,
-      },
-    });
+    const { userInfo } = getState().userSignin;
+    const { data } = await Axios.post(
+      '/api/orders',
+      order,
+      authConfig(userInfo.token)
+    );
     dispatch({ type: ORDER_CREATE_SUCCESS, payload: data.order });
-    dispatch({ type: CART_EMPTY });
-    localStorage.removeItem('cartItems');
+    if (!preserveCart) {
+      dispatch({ type: CART_EMPTY });
+      clearCart(userInfo);
+    }
   } catch (error) {
-    dispatch({
-      type: ORDER_CREATE_FAIL,
-      payload:
-        error.response && error.response.data.message
-          ? error.response.data.message
-          : error.message,
-    });
+    dispatch({ type: ORDER_CREATE_FAIL, payload: getErrorMessage(error) });
   }
 };
 
 export const detailsOrder = (orderId) => async (dispatch, getState) => {
   dispatch({ type: ORDER_DETAILS_REQUEST, payload: orderId });
-  const {
-    userSignin: { userInfo },
-  } = getState();
+  const { userInfo } = getState().userSignin;
   try {
-    const { data } = await Axios.get(`/api/orders/${orderId}`, {
-      headers: { Authorization: `Bearer ${userInfo.token}` },
-    });
+    const { data } = await Axios.get(
+      `/api/orders/${orderId}`,
+      authConfig(userInfo.token)
+    );
     dispatch({ type: ORDER_DETAILS_SUCCESS, payload: data });
   } catch (error) {
-    const message =
-      error.response && error.response.data.message
-        ? error.response.data.message
-        : error.message;
-    dispatch({ type: ORDER_DETAILS_FAIL, payload: message });
+    dispatch({ type: ORDER_DETAILS_FAIL, payload: getErrorMessage(error) });
   }
 };
 
-export const payOrder = (order, paymentResult) => async (
-  dispatch,
-  getState
-) => {
+export const payOrder = (order, paymentResult) => async (dispatch, getState) => {
   dispatch({ type: ORDER_PAY_REQUEST, payload: { order, paymentResult } });
-  const {
-    userSignin: { userInfo },
-  } = getState();
+  const { userInfo } = getState().userSignin;
   try {
-    const { data } = Axios.put(`/api/orders/${order._id}/pay`, paymentResult, {
-      headers: { Authorization: `Bearer ${userInfo.token}` },
-    });
+    const { data } = await Axios.put(
+      `/api/orders/${order._id}/pay`,
+      paymentResult,
+      authConfig(userInfo.token)
+    );
     dispatch({ type: ORDER_PAY_SUCCESS, payload: data });
   } catch (error) {
-    const message =
-      error.response && error.response.data.message
-        ? error.response.data.message
-        : error.message;
-    dispatch({ type: ORDER_PAY_FAIL, payload: message });
+    dispatch({ type: ORDER_PAY_FAIL, payload: getErrorMessage(error) });
   }
 };
+
 export const listOrderMine = () => async (dispatch, getState) => {
   dispatch({ type: ORDER_MINE_LIST_REQUEST });
-  const {
-    userSignin: { userInfo },
-  } = getState();
+  const { userInfo } = getState().userSignin;
   try {
-    const { data } = await Axios.get('/api/orders/mine', {
-      headers: {
-        Authorization: `Bearer ${userInfo.token}`,
-      },
-    });
+    const { data } = await Axios.get(
+      '/api/orders/mine',
+      authConfig(userInfo.token)
+    );
     dispatch({ type: ORDER_MINE_LIST_SUCCESS, payload: data });
   } catch (error) {
-    const message =
-      error.response && error.response.data.message
-        ? error.response.data.message
-        : error.message;
-    dispatch({ type: ORDER_MINE_LIST_FAIL, payload: message });
+    dispatch({ type: ORDER_MINE_LIST_FAIL, payload: getErrorMessage(error) });
   }
 };
+
 export const listOrders = ({ seller = '' }) => async (dispatch, getState) => {
   dispatch({ type: ORDER_LIST_REQUEST });
-  const {
-    userSignin: { userInfo },
-  } = getState();
+  const { userInfo } = getState().userSignin;
   try {
-    const { data } = await Axios.get(`/api/orders?seller=${seller}`, {
-      headers: { Authorization: `Bearer ${userInfo.token}` },
-    });
-    console.log(data);
+    const { data } = await Axios.get(
+      `/api/orders?seller=${seller}`,
+      authConfig(userInfo.token)
+    );
     dispatch({ type: ORDER_LIST_SUCCESS, payload: data });
   } catch (error) {
-    const message =
-      error.response && error.response.data.message
-        ? error.response.data.message
-        : error.message;
-    dispatch({ type: ORDER_LIST_FAIL, payload: message });
+    dispatch({ type: ORDER_LIST_FAIL, payload: getErrorMessage(error) });
   }
 };
+
 export const deleteOrder = (orderId) => async (dispatch, getState) => {
   dispatch({ type: ORDER_DELETE_REQUEST, payload: orderId });
-  const {
-    userSignin: { userInfo },
-  } = getState();
+  const { userInfo } = getState().userSignin;
   try {
-    const { data } = Axios.delete(`/api/orders/${orderId}`, {
-      headers: { Authorization: `Bearer ${userInfo.token}` },
-    });
+    const { data } = await Axios.delete(
+      `/api/orders/${orderId}`,
+      authConfig(userInfo.token)
+    );
     dispatch({ type: ORDER_DELETE_SUCCESS, payload: data });
   } catch (error) {
-    const message =
-      error.response && error.response.data.message
-        ? error.response.data.message
-        : error.message;
-    dispatch({ type: ORDER_DELETE_FAIL, payload: message });
+    dispatch({ type: ORDER_DELETE_FAIL, payload: getErrorMessage(error) });
   }
 };
 
 export const deliverOrder = (orderId) => async (dispatch, getState) => {
   dispatch({ type: ORDER_DELIVER_REQUEST, payload: orderId });
-  const {
-    userSignin: { userInfo },
-  } = getState();
+  const { userInfo } = getState().userSignin;
   try {
-    const { data } = Axios.put(
+    const { data } = await Axios.put(
       `/api/orders/${orderId}/deliver`,
       {},
-      {
-        headers: { Authorization: `Bearer ${userInfo.token}` },
-      }
+      authConfig(userInfo.token)
     );
     dispatch({ type: ORDER_DELIVER_SUCCESS, payload: data });
   } catch (error) {
-    const message =
-      error.response && error.response.data.message
-        ? error.response.data.message
-        : error.message;
-    dispatch({ type: ORDER_DELIVER_FAIL, payload: message });
+    dispatch({ type: ORDER_DELIVER_FAIL, payload: getErrorMessage(error) });
   }
 };
 
 export const summaryOrder = () => async (dispatch, getState) => {
   dispatch({ type: ORDER_SUMMARY_REQUEST });
-  const {
-    userSignin: { userInfo },
-  } = getState();
+  const { userInfo } = getState().userSignin;
   try {
-    const { data } = await Axios.get('/api/orders/summary', {
-      headers: { Authorization: `Bearer ${userInfo.token}` },
-    });
+    const { data } = await Axios.get(
+      '/api/orders/summary',
+      authConfig(userInfo.token)
+    );
     dispatch({ type: ORDER_SUMMARY_SUCCESS, payload: data });
   } catch (error) {
-    dispatch({
-      type: ORDER_CREATE_FAIL,
-      payload:
-        error.response && error.response.data.message
-          ? error.response.data.message
-          : error.message,
-    });
+    dispatch({ type: ORDER_CREATE_FAIL, payload: getErrorMessage(error) });
   }
 };

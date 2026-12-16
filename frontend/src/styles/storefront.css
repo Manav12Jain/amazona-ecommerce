@@ -1,0 +1,221 @@
+/* Home collection spread */
+#root .home-page {
+  --block: clamp(54px,7vw,112px);
+  background: transparent;
+  padding: 0 var(--edge) var(--block);
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-height: 0;
+}
+#root .hero-section {
+  --column: calc((100% - var(--gap) * 2) / 3);
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: var(--gap);
+  background: none;
+  color: var(--ink);
+  position: relative;
+  padding: 110px 0 var(--block);
+  min-height: 0;
+  border-bottom: 1px solid var(--line);
+  align-items: stretch;
+  order: -3;
+}
+#root .hero-section::before, #root .hero-section::after {
+  content: "";
+  position: static;
+  border-radius: 0;
+  width: 100%;
+  height: 100%;
+  min-height: clamp(350px,32vw,540px);
+  grid-row: 1;
+  grid-column: 2;
+  background: #eee var(--fashion-studio) center 74% / cover no-repeat;
+  border: 1px solid #10101018;
+  box-sizing: border-box;
+  transform: none;
+}
+#root .hero-section::after { grid-column: 3; background-image: var(--fashion-print); background-position: center 30%; }
+#root .hero-content {
+  grid-area: 1 / 1;
+  position: static;
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  justify-content: start;
+  text-align: left;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  overflow-wrap: anywhere;
+  z-index: auto;
+}
+#root .hero-small-text, #root .section-label, #root .product-category {
+  font: 600 11px/1.35 var(--body);
+  letter-spacing: .13em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+#root .hero-content h1, #root .section-heading h2, #root .promo-section h2 {
+  font-family: var(--display);
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: -.05em;
+  line-height: .94;
+  color: var(--ink);
+  margin: 0;
+  padding: 0;
+}
+#root .hero-content h1 {
+  margin: 16px 0;
+  font-size: clamp(40px,3.94vw,68px);
+}
+#root .hero-content h1 span { color: inherit; display: block; }
+#root .hero-content p {
+  color: var(--ink);
+  font-size: clamp(15px,1.18vw,20px);
+  letter-spacing: .01em;
+  line-height: 1.4;
+  margin: 0 0 64px;
+  max-width: 32ch;
+}
+#root :is(.hero-button,.promo-button) {
+  background: #dadad8;
+  border: 0;
+  border-radius: 0;
+  color: var(--black);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  box-sizing: border-box;
+  min-height: 46px;
+  padding: 10px 18px;
+  font: 700 14px var(--body);
+  text-transform: none;
+  letter-spacing: 0;
+  box-shadow: none;
+  transform: none;
+}
+#root .hero-button { width: calc(100% - 106px); margin-top: auto; overflow-wrap: anywhere; }
+#root :is(.hero-button,.promo-button)::after {
+  content: "";
+  flex: 0 0 42px;
+  height: 14px;
+  background: currentColor;
+  clip-path: polygon(0 46%,95% 46%,82% 6%,85% 6%,100% 50%,85% 94%,82% 94%,95% 54%,0 54%);
+}
+#root :is(.hero-button,.promo-button):hover { color: white; background: var(--ink); }
+#root .hero-section .promo-controls {
+  left: 0;
+  bottom: var(--block);
+  width: var(--column);
+  transform: none;
+  height: 46px;
+  justify-content: start;
+  gap: 0;
+  pointer-events: none;
+}
+#root .promo-controls button {
+  pointer-events: auto;
+  color: var(--ink);
+  border-radius: 0;
+  padding: 0;
+  border: 1px solid #bdbdbb;
+  width: 44px;
+  height: 46px;
+  background: transparent;
+  font: 300 24px/1 Arial,sans-serif;
+}
+#root .promo-controls button:hover { background: var(--shade); }
+#root .promo-controls button:first-child { position: absolute; right: 50px; }
+#root .promo-controls button:last-child { position: absolute; right: 0; }
+#root .promo-controls button[aria-pressed] {
+  transform: translateY(-45px);
+  width: 23px;
+  min-width: 0;
+  height: 30px;
+  border: none;
+}
+#root .promo-controls button span { width: 80%; height: 2px; border-radius: 0; background: #bbb; }
+#root .promo-controls button[aria-pressed="true"] span { background: var(--ink); }
+#root .home-section {
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  margin: 0;
+  padding: var(--block,54px) 0 0;
+  box-sizing: border-box;
+}
+#root .home-page .featured-section { order: -2; }
+#root .home-page #new-arrivals { order: -1; }
+#root .home-page .home-section:has(.seller-carousel) { order: 1; }
+#root .home-page .promo-section { order: 2; }
+#root .section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 14px;
+  flex-direction: row;
+  text-align: left;
+  margin: 0 0 28px;
+}
+#root .section-heading .section-label { display: block; margin-bottom: 10px; }
+#root .section-heading h2 { font-size: clamp(28px,3.55vw,62px); max-width: 16ch; }
+#root .section-heading :is(.product-count,.seller-product-count,.review-count) {
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  background: none;
+  padding: 0;
+}
+#root .section-heading .list-link { text-decoration: underline; white-space: nowrap; }
+#root .seller-carousel {
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  padding: 20px 34px 34px;
+  box-shadow: none;
+}
+#root .seller-carousel .seller-image-container { border-radius: 0; box-shadow: none; background: none; }
+#root .seller-carousel .seller-name { color: var(--ink); }
+#root .seller-carousel .control-dots .dot { background: var(--ink); box-shadow: none; }
+#root .seller-carousel .control-prev::before { border-right-color: var(--ink); }
+#root .seller-carousel .control-next::before { border-left-color: var(--ink); }
+#root .category-tiles a {
+  border-radius: 0;
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  text-transform: uppercase;
+}
+#root .category-tiles :is(a:hover,span) { color: var(--black); border-color: var(--ink); }
+#root .promo-section {
+  margin: var(--block) 0 0;
+  max-width: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 26px;
+  background: none;
+  border-radius: 0;
+  padding: var(--block) 0 0;
+  border-top: 1px solid var(--line);
+}
+#root .promo-section :is(p,span) { color: var(--ink); }
+#root .promo-section h2 { margin: 14px auto; font: 400 clamp(26px,3.85vw,70px)/1 var(--body); letter-spacing: -.055em; }
+#root .promo-section::after {
+  content: "";
+  width: 100%;
+  height: min(38vw,590px);
+  margin-top: 20px;
+  background: var(--fashion-city) left top / 24% auto,
+              var(--fashion-street) 33.33% bottom / 24% auto,
+              var(--fashion-studio) 66.67% top / 24% auto,
+              var(--fashion-atelier) right bottom / 24% auto;
+  background-repeat: no-repeat;
+}

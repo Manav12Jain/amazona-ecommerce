@@ -1,69 +1,20 @@
 import React from 'react';
 
-export default function Rating(props) {
-  const { rating, numReviews, caption } = props;
+function starClass(rating, position) {
+  if (rating >= position) return 'fa fa-star';
+  if (rating >= position - 0.5) return 'fa fa-star-half-o';
+  return 'fa fa-star-o';
+}
+
+export default function Rating({ rating, numReviews, caption }) {
   return (
     <div className="rating">
-      <span>
-        <i
-          className={
-            rating >= 1
-              ? 'fa fa-star'
-              : rating >= 0.5
-              ? 'fa fa-star-half-o'
-              : 'fa fa-star-o'
-          }
-        ></i>
-      </span>
-      <span>
-        <i
-          className={
-            rating >= 2
-              ? 'fa fa-star'
-              : rating >= 1.5
-              ? 'fa fa-star-half-o'
-              : 'fa fa-star-o'
-          }
-        ></i>
-      </span>
-      <span>
-        <i
-          className={
-            rating >= 3
-              ? 'fa fa-star'
-              : rating >= 2.5
-              ? 'fa fa-star-half-o'
-              : 'fa fa-star-o'
-          }
-        ></i>
-      </span>
-      <span>
-        <i
-          className={
-            rating >= 4
-              ? 'fa fa-star'
-              : rating >= 3.5
-              ? 'fa fa-star-half-o'
-              : 'fa fa-star-o'
-          }
-        ></i>
-      </span>
-      <span>
-        <i
-          className={
-            rating >= 5
-              ? 'fa fa-star'
-              : rating >= 4.5
-              ? 'fa fa-star-half-o'
-              : 'fa fa-star-o'
-          }
-        ></i>
-      </span>
-      {caption ? (
-        <span>{caption}</span>
-      ) : (
-        <span>{numReviews + ' reviews'}</span>
-      )}
+      {[1, 2, 3, 4, 5].map((position) => (
+        <span key={position}>
+          <i className={starClass(rating, position)} />
+        </span>
+      ))}
+      <span>{caption || numReviews + ' reviews'}</span>
     </div>
   );
 }

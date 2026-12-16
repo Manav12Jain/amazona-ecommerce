@@ -3,10 +3,16 @@
   "type": "module",
   "version": "1.0.0",
   "description": "Ecommerce website like amazon",
-  "main": "index.js",
+  "main": "backend/server.js",
   "scripts": {
-    "build": "cd frontend && npm install && npm run build",
-    "start": "nodemon --watch backend --exec node --experimental-modules backend/server.js"
+    "start": "node --watch backend/server.js",
+    "serve": "node backend/server.js",
+    "start:production": "node scripts/production.js",
+    "build": "npm --prefix frontend run build",
+    "test": "npm run test:server && npm --prefix frontend test",
+    "test:server": "node --test \"backend/**/*.test.js\" \"backend/*.test.js\"",
+    "test:integration": "node --test tests/store.integration.js",
+    "lint": "eslint backend frontend/src scripts tests"
   },
   "repository": {
     "type": "git",
@@ -19,19 +25,26 @@
   },
   "homepage": "https://github.com/Manav12Jain/amazona-ecommerce#readme",
   "devDependencies": {
-    "eslint": "^7.9.0",
-    "eslint-plugin-react": "^7.21.2",
-    "nodemon": "^2.0.4"
+    "eslint": "^9.39.5",
+    "eslint-plugin-react": "^7.37.5",
+    "globals": "^16.5.0"
   },
   "dependencies": {
-    "bcryptjs": "^2.4.3",
+    "bcryptjs": "^3.0.3",
+    "cloudinary": "^2.12.0",
+    "compression": "^1.8.2",
     "dotenv": "^10.0.0",
-    "express": "^4.17.1",
+    "express": "^4.22.3",
     "express-async-handler": "^1.2.0",
-    "jsonwebtoken": "^8.5.1",
-    "mailgun-js": "^0.22.0",
-    "mongoose": "^6.0.13",
-    "multer": "^1.4.3",
-    "socket.io": "^4.4.0"
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^8.3.1",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.13.6",
+    "multer": "^2.5.0",
+    "sharp": "^0.35.6",
+    "socket.io": "^4.8.4"
+  },
+  "engines": {
+    "node": ">=24.0.0"
   }
 }

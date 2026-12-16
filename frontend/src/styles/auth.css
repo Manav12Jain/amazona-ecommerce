@@ -1,0 +1,322 @@
+.signin-page {
+  min-height: calc(100vh - 64px);
+  background: #f5f7fa;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 50px 20px;
+}
+
+.signin-container {
+  width: 100%;
+  max-width: 1050px;
+  min-height: 620px;
+  background: #fff;
+  border-radius: 20px;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  box-shadow: 0 15px 45px rgba(15, 42, 67, 0.12);
+}
+
+.signin-brand {
+  background: linear-gradient( 145deg, #132b42, #203f5c );
+  color: white;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+}
+
+.signin-brand::before {
+  content: '';
+  position: absolute;
+  width: 400px;
+  height: 400px;
+  border-radius: 50%;
+  background: rgba(255, 193, 7, 0.08);
+  top: -160px;
+  right: -160px;
+}
+
+.signin-brand::after {
+  content: '';
+  position: absolute;
+  width: 280px;
+  height: 280px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.04);
+  bottom: -130px;
+  left: -100px;
+}
+
+.brand-content {
+  position: relative;
+  z-index: 1;
+  padding: 60px;
+  max-width: 500px;
+}
+
+.brand-badge {
+  display: inline-block;
+  color: #ffbf2f;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 3px;
+  margin-bottom: 35px;
+}
+
+.brand-content h1 {
+  font-size: 58px;
+  line-height: 1.05;
+  margin: 0 0 25px;
+  color: white;
+  font-weight: 800;
+}
+
+.brand-content h1 span {
+  color: #ffbf2f;
+}
+
+.brand-content p {
+  font-size: 17px;
+  line-height: 1.7;
+  color: #dce7f0;
+  margin-bottom: 35px;
+}
+
+.brand-features {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  font-size: 14px;
+  color: #f5f8fb;
+}
+
+.brand-features div {
+  background: rgba(255, 255, 255, 0.07);
+  border-radius: 8px;
+  padding: 12px 15px;
+}
+
+.signin-form-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 50px;
+}
+
+.signin-form {
+  width: 100%;
+  max-width: 400px;
+}
+
+.signin-heading {
+  margin-bottom: 30px;
+}
+
+.section-label {
+  display: block;
+  color: #f5ad19;
+  letter-spacing: 2.5px;
+  margin-bottom: 10px;
+}
+
+.signin-heading h2 {
+  font-size: 38px;
+  margin: 0 0 8px;
+  color: #102c46;
+}
+
+.signin-heading p {
+  color: #718096;
+  font-size: 14px;
+  margin: 0;
+}
+
+.input-group {
+  margin-bottom: 22px;
+}
+
+.input-group label {
+  display: block;
+  color: #173550;
+  font-weight: 700;
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+
+.input-group input {
+  width: 100%;
+  box-sizing: border-box;
+  height: 50px;
+  padding: 0 15px;
+  border: 1px solid #d8e0e8;
+  border-radius: 9px;
+  background: #fafbfd;
+  font-size: 14px;
+  outline: none;
+  transition: all 0.2s ease;
+}
+
+.input-group input:focus {
+  border-color: #ffbd2e;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(255, 189, 46, 0.15);
+}
+
+.password-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.password-label span {
+  font-size: 11px;
+  color: #8b98a7;
+  font-weight: 500;
+}
+
+.signin-button {
+  width: 100%;
+  height: 52px;
+  border: none;
+  border-radius: 9px;
+  background: #ffbd2e;
+  color: #102c46;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  margin-top: 5px;
+}
+
+.signin-button:hover {
+  background: #f5ad19;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(255, 189, 46, 0.25);
+}
+
+.signin-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 30px 0 20px;
+  color: #9aa6b2;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.signin-divider::before,
+.signin-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: #e5e9ee;
+}
+
+.register-box {
+  text-align: center;
+}
+
+.register-box p {
+  color: #718096;
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 0 0 12px;
+}
+
+.register-box a {
+  color: #102c46;
+  font-size: 14px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.register-box a:hover {
+  color: #e9a600;
+}
+
+@media (max-width: 800px) {
+  .signin-container {
+    grid-template-columns: 1fr;
+    max-width: 500px;
+  }
+
+  .signin-brand {
+    min-height: 300px;
+  }
+
+  .brand-content {
+    padding: 40px;
+  }
+
+  .brand-content h1 {
+    font-size: 42px;
+  }
+
+  .brand-content p {
+    font-size: 15px;
+  }
+
+  .brand-features {
+    display: none;
+  }
+
+  .signin-form-wrapper {
+    padding: 40px 30px;
+  }
+}
+
+@media (max-width: 500px) {
+  .signin-page {
+    padding: 20px 10px;
+  }
+
+  .signin-container {
+    border-radius: 14px;
+  }
+
+  .signin-brand {
+    min-height: 240px;
+  }
+
+  .brand-content {
+    padding: 30px;
+  }
+
+  .brand-content h1 {
+    font-size: 36px;
+  }
+
+  .signin-form-wrapper {
+    padding: 30px 20px;
+  }
+
+  .signin-heading h2 {
+    font-size: 32px;
+  }
+}
+
+.register-form {
+  max-width: 430px;
+}
+
+.register-form .input-group {
+  margin-bottom: 16px;
+}
+
+.register-form .signin-heading {
+  margin-bottom: 22px;
+}
+
+.register-form .signin-button {
+  margin-top: 8px;
+}
+
+@media (min-width: 801px) {
+  .register-form {
+    transform: scale(0.96);
+  }
+}

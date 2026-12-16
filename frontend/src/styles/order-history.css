@@ -1,0 +1,251 @@
+.order-history-page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 50px 20px 90px;
+}
+
+.order-history-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 35px;
+}
+
+.order-history-header h1 {
+  margin: 8px 0;
+  color: #132f4c;
+  font-size: 40px;
+}
+
+.order-history-header p {
+  margin: 0;
+  color: #71879b;
+  font-size: 15px;
+}
+
+.order-history-page .section-label {
+  color: #f4a900;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 3px;
+}
+
+.order-count {
+  min-width: 110px;
+  padding: 18px 25px;
+  background: #fff;
+  border: 1px solid #dce4eb;
+  border-radius: 14px;
+  text-align: center;
+  box-shadow: 0 8px 25px rgba(19, 47, 76, 0.06);
+}
+
+.order-count strong {
+  display: block;
+  color: #132f4c;
+  font-size: 28px;
+}
+
+.order-count span {
+  display: block;
+  margin-top: 3px;
+  color: #7c91a5;
+  font-size: 13px;
+}
+
+.order-history-card {
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid #dce4eb;
+  border-radius: 16px;
+  box-shadow: 0 10px 35px rgba(19, 47, 76, 0.07);
+}
+
+.order-history-table-header {
+  display: grid;
+  grid-template-columns: 1.5fr 1.3fr 1fr 1fr 1.2fr 1.4fr;
+  padding: 17px 25px;
+  background: #f6f8fa;
+  color: #7890a6;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.order-history-row {
+  display: grid;
+  grid-template-columns: 1.5fr 1.3fr 1fr 1fr 1.2fr 1.4fr;
+  align-items: center;
+  padding: 23px 25px;
+  border-top: 1px solid #e7edf2;
+  transition: background 0.2s ease;
+}
+
+.order-history-row:hover {
+  background: #fafcfd;
+}
+
+.history-order-id {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.history-order-icon {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: #fff4d8;
+  color: #e49b00;
+  font-weight: 800;
+}
+
+.history-order-id strong {
+  display: block;
+  color: #173553;
+  font-size: 14px;
+}
+
+.history-order-id span {
+  display: block;
+  margin-top: 4px;
+  color: #91a2b2;
+  font-size: 11px;
+}
+
+.history-date strong {
+  display: block;
+  color: #173553;
+  font-size: 14px;
+}
+
+.history-date span {
+  display: block;
+  margin-top: 4px;
+  color: #8295a8;
+  font-size: 12px;
+}
+
+.history-total {
+  color: #132f4c;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.history-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 12px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.history-status.paid,
+.history-status.delivered {
+  background: #e9f9ef;
+  color: #159447;
+}
+
+.history-status.unpaid {
+  background: #fff5dc;
+  color: #d28a00;
+}
+
+.history-status.processing {
+  background: #eef4ff;
+  color: #4777b8;
+}
+
+.history-details-button {
+  border: none;
+  background: #ffb81c;
+  color: #132f4c;
+  padding: 10px 14px;
+  border-radius: 7px;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.history-details-button:hover {
+  background: #f5a900;
+  transform: translateY(-1px);
+}
+
+.order-history-empty {
+  padding: 75px 20px;
+  background: #fff;
+  border: 1px solid #dce4eb;
+  border-radius: 16px;
+  text-align: center;
+  box-shadow: 0 10px 35px rgba(19, 47, 76, 0.06);
+}
+
+.empty-order-icon {
+  margin-bottom: 15px;
+  font-size: 50px;
+}
+
+.order-history-empty h2 {
+  margin: 0 0 8px;
+  color: #132f4c;
+}
+
+.order-history-empty p {
+  margin-bottom: 25px;
+  color: #7c91a5;
+}
+
+@media (max-width: 900px) {
+  .order-history-table-header {
+    display: none;
+  }
+
+  .order-history-row {
+    display: block;
+    padding: 24px;
+  }
+
+  .order-history-row > div {
+    margin-bottom: 16px;
+  }
+
+  .order-history-row > div:last-child {
+    margin-bottom: 0;
+  }
+
+  .history-total {
+    font-size: 18px;
+  }
+}
+
+@media (max-width: 600px) {
+  .order-history-page {
+    padding: 30px 15px 60px;
+  }
+
+  .order-history-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+  }
+
+  .order-history-header h1 {
+    font-size: 30px;
+  }
+
+  .order-count {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .history-details-button {
+    width: 100%;
+  }
+}

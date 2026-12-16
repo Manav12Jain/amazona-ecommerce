@@ -1,16 +1,24 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import WishlistButton from './WishlistButton';
+import { Price } from './ProductOptions';
 import Rating from './Rating';
+import { productLink } from '../utils/cartItem';
 
-export default function Product(props) {
-  const { product } = props;
+export default function Product({ product, size, availability }) {
+  const matches = size ? product.variants?.filter((row) => row.size === size) || [] : [];
+  const preferred = matches.filter((row) => availability === 'out'
+    ? row.countInStock === 0 : row.countInStock > 0);
+  const variant = (preferred.length ? preferred : matches).sort((a, b) => a.price - b.price)[0];
+  const link = productLink({ product: product._id, variantId: variant?._id });
 
   return (
     <div className="product-card">
 
+      <WishlistButton product={product} compact />
       {/* PRODUCT IMAGE */}
       <Link
-        to={`/product/${product._id}`}
+        to={link}
         className="product-image-container"
       >
         <img
@@ -23,7 +31,7 @@ export default function Product(props) {
       {/* PRODUCT INFORMATION */}
       <div className="product-card-body">
 
-        <Link to={`/product/${product._id}`}>
+        <Link to={link}>
           <h2 className="product-name">
             {product.name}
           </h2>
@@ -37,7 +45,8 @@ export default function Product(props) {
         <div className="product-bottom">
 
           <div className="product-price">
-            ${product.price}
+            {product.variants?.some((row) => row.countInStock && row.price > product.price) && 'From '}
+            <Price item={product} />
           </div>
 
           <Link
@@ -50,7 +59,7 @@ export default function Product(props) {
         </div>
 
         <Link
-          to={`/product/${product._id}`}
+          to={link}
           className="view-product-button"
         >
           View Product

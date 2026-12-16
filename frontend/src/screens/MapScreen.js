@@ -9,13 +9,14 @@ import LoadingBox from '../components/LoadingBox';
 import Axios from 'axios';
 import { USER_ADDRESS_MAP_CONFIRM } from '../constants/userConstants';
 import { useDispatch } from 'react-redux';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 const libs = ['places'];
 const defaultLocation = { lat: 45.516, lng: -73.56 };
 
-export default function MapScreen(props) {
+export default function MapScreen({ onReady, onError }) {
   const navigate = useNavigate();
+  const { search } = useLocation();
   const [googleApiKey, setGoogleApiKey] = useState('');
   const [center, setCenter] = useState(defaultLocation);
   const [location, setLocation] = useState(center);
@@ -25,13 +26,22 @@ export default function MapScreen(props) {
   const markerRef = useRef(null);
 
   useEffect(() => {
-    const fetch = async () => {
-      const { data } = await Axios('/api/config/google');
-      setGoogleApiKey(data);
-      getUserCurrentLocation();
+    const controller = new AbortController();
+    const previous = window.gm_authFailure;
+    window.gm_authFailure = onError;
+    Axios.get('/api/config/google', { signal: controller.signal })
+      .then(({ data }) => {
+        if (controller.signal.aborted) return;
+        if (typeof data !== 'string' || !data.trim()) return onError();
+        setGoogleApiKey(data.trim());
+        getUserCurrentLocation();
+      })
+      .catch(() => { if (!controller.signal.aborted) onError(); });
+    return () => {
+      controller.abort();
+      window.gm_authFailure = previous;
     };
-    fetch();
-  }, []);
+  }, [onError]);
 
   const onLoad = (map) => {
     mapRef.current = map;
@@ -44,6 +54,8 @@ export default function MapScreen(props) {
     placeRef.current = place;
   };
   const onIdle = () => {
+    if (!mapRef.current) return;
+    onReady();
     setLocation({
       lat: mapRef.current.center.lat(),
       lng: mapRef.current.center.lng(),
@@ -71,7 +83,7 @@ export default function MapScreen(props) {
         },
       });
       alert('location selected successfully.');
-      navigate('/shipping');
+      navigate('/shipping' + search);
     } else {
       alert('Please enter your address');
     }
@@ -96,7 +108,7 @@ export default function MapScreen(props) {
 
   return googleApiKey ? (
     <div className="full-container">
-      <LoadScript libraries={libs} googleMapsApiKey={googleApiKey}>
+      <LoadScript libraries={libs} googleMapsApiKey={googleApiKey} onError={onError}>
         <GoogleMap
           id="smaple-map"
           mapContainerStyle={{ height: '100%', width: '100%' }}
@@ -121,6 +133,6 @@ export default function MapScreen(props) {
       </LoadScript>
     </div>
   ) : (
-    <LoadingBox></LoadingBox>
+    <LoadingBox />
   );
 }

@@ -1,0 +1,12 @@
+services:
+  store:
+    build: .
+    init: true
+    env_file: .env.production
+    ports:
+      - "127.0.0.1:5000:5000"
+    volumes:
+      - images:/app/uploads
+    restart: unless-stopped
+volumes:
+  images:

@@ -1,4 +1,5 @@
 import Axios from 'axios';
+import { authConfig, getErrorMessage } from '../utils/api';
 import {
   PRODUCT_CREATE_FAIL,
   PRODUCT_CREATE_REQUEST,
@@ -23,8 +24,15 @@ import {
   PRODUCT_REVIEW_CREATE_FAIL,
 } from '../constants/productConstants';
 
+let lastListRequest = 0;
+
 export const listProducts =
   ({
+    manage = false,
+    brand = '',
+    size = '',
+    discount = '',
+    availability = '',
     pageNumber = '',
     seller = '',
     name = '',
@@ -34,24 +42,27 @@ export const listProducts =
     max = 0,
     rating = 0,
   }) =>
-  async (dispatch) => {
-    dispatch({
-      type: PRODUCT_LIST_REQUEST,
-    });
+  async (dispatch, getState) => {
+    const requestId = ++lastListRequest;
+    dispatch({ type: PRODUCT_LIST_REQUEST, requestId });
     try {
-      const { data } = await Axios.get(
-        `/api/products?pageNumber=${pageNumber}&seller=${seller}&name=${name}&category=${category}&min=${min}&max=${max}&rating=${rating}&order=${order}`
-      );
-      dispatch({ type: PRODUCT_LIST_SUCCESS, payload: data });
+      const path = manage ? '/api/products/manage' : '/api/products';
+      const config = manage
+        ? authConfig(getState().userSignin.userInfo.token)
+        : undefined;
+      const { data } = await Axios.get(path, {
+        ...config,
+        params: { pageNumber, seller, name, category, min, max, rating, order,
+          brand, size, discount, availability },
+      });
+      dispatch({ type: PRODUCT_LIST_SUCCESS, requestId, payload: data });
     } catch (error) {
-      dispatch({ type: PRODUCT_LIST_FAIL, payload: error.message });
+      dispatch({ type: PRODUCT_LIST_FAIL, requestId, payload: error.message });
     }
   };
 
 export const listProductCategories = () => async (dispatch) => {
-  dispatch({
-    type: PRODUCT_CATEGORY_LIST_REQUEST,
-  });
+  dispatch({ type: PRODUCT_CATEGORY_LIST_REQUEST });
   try {
     const { data } = await Axios.get(`/api/products/categories`);
     dispatch({ type: PRODUCT_CATEGORY_LIST_SUCCESS, payload: data });
@@ -60,105 +71,78 @@ export const listProductCategories = () => async (dispatch) => {
   }
 };
 
-export const detailsProduct = (productId) => async (dispatch) => {
+export const detailsProduct = (productId, manage = false) => async (dispatch, getState) => {
   dispatch({ type: PRODUCT_DETAILS_REQUEST, payload: productId });
   try {
-    const { data } = await Axios.get(`/api/products/${productId}`);
+    const { data } = await Axios.get(
+      '/api/products/' + (manage ? 'manage/' : '') + productId,
+      manage ? authConfig(getState().userSignin.userInfo.token) : undefined
+    );
     dispatch({ type: PRODUCT_DETAILS_SUCCESS, payload: data });
   } catch (error) {
-    dispatch({
-      type: PRODUCT_DETAILS_FAIL,
-      payload:
-        error.response && error.response.data.message
-          ? error.response.data.message
-          : error.message,
-    });
+    dispatch({ type: PRODUCT_DETAILS_FAIL, payload: getErrorMessage(error) });
   }
 };
+
 export const createProduct = () => async (dispatch, getState) => {
   dispatch({ type: PRODUCT_CREATE_REQUEST });
-  const {
-    userSignin: { userInfo },
-  } = getState();
+  const { userInfo } = getState().userSignin;
   try {
     const { data } = await Axios.post(
       '/api/products',
       {},
-      {
-        headers: { Authorization: `Bearer ${userInfo.token}` },
-      }
+      authConfig(userInfo.token)
     );
-    dispatch({
-      type: PRODUCT_CREATE_SUCCESS,
-      payload: data.product,
-    });
+    dispatch({ type: PRODUCT_CREATE_SUCCESS, payload: data.product });
   } catch (error) {
-    const message =
-      error.response && error.response.data.message
-        ? error.response.data.message
-        : error.message;
-    dispatch({ type: PRODUCT_CREATE_FAIL, payload: message });
+    dispatch({ type: PRODUCT_CREATE_FAIL, payload: getErrorMessage(error) });
   }
 };
+
 export const updateProduct = (product) => async (dispatch, getState) => {
   dispatch({ type: PRODUCT_UPDATE_REQUEST, payload: product });
-  const {
-    userSignin: { userInfo },
-  } = getState();
+  const { userInfo } = getState().userSignin;
   try {
-    const { data } = await Axios.put(`/api/products/${product._id}`, product, {
-      headers: { Authorization: `Bearer ${userInfo.token}` },
-    });
+    const { data } = await Axios.put(
+      `/api/products/${product._id}`,
+      product,
+      authConfig(userInfo.token)
+    );
     dispatch({ type: PRODUCT_UPDATE_SUCCESS, payload: data });
   } catch (error) {
-    const message =
-      error.response && error.response.data.message
-        ? error.response.data.message
-        : error.message;
-    dispatch({ type: PRODUCT_UPDATE_FAIL, error: message });
+    dispatch({ type: PRODUCT_UPDATE_FAIL, payload: getErrorMessage(error) });
   }
 };
+
 export const deleteProduct = (productId) => async (dispatch, getState) => {
   dispatch({ type: PRODUCT_DELETE_REQUEST, payload: productId });
-  const {
-    userSignin: { userInfo },
-  } = getState();
+  const { userInfo } = getState().userSignin;
   try {
-    await Axios.delete(`/api/products/${productId}`, {
-      headers: { Authorization: `Bearer ${userInfo.token}` },
-    });
+    await Axios.delete(
+      `/api/products/${productId}`,
+      authConfig(userInfo.token)
+    );
     dispatch({ type: PRODUCT_DELETE_SUCCESS });
   } catch (error) {
-    const message =
-      error.response && error.response.data.message
-        ? error.response.data.message
-        : error.message;
-    dispatch({ type: PRODUCT_DELETE_FAIL, payload: message });
+    dispatch({ type: PRODUCT_DELETE_FAIL, payload: getErrorMessage(error) });
   }
 };
+
 export const createReview =
   (productId, review) => async (dispatch, getState) => {
     dispatch({ type: PRODUCT_REVIEW_CREATE_REQUEST });
-    const {
-      userSignin: { userInfo },
-    } = getState();
+    const { userInfo } = getState().userSignin;
     try {
       const { data } = await Axios.post(
         `/api/products/${productId}/reviews`,
         review,
-        {
-          headers: { Authorization: `Bearer ${userInfo.token}` },
-        }
+        authConfig(userInfo.token)
       );
-      dispatch({
-        type: PRODUCT_REVIEW_CREATE_SUCCESS,
-        payload: data.review,
-      });
+      dispatch({ type: PRODUCT_REVIEW_CREATE_SUCCESS, payload: data.review });
     } catch (error) {
-      const message =
-        error.response && error.response.data.message
-          ? error.response.data.message
-          : error.message;
-      dispatch({ type: PRODUCT_REVIEW_CREATE_FAIL, payload: message });
+      dispatch({
+        type: PRODUCT_REVIEW_CREATE_FAIL,
+        payload: getErrorMessage(error),
+      });
     }
   };

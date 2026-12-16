@@ -1,41 +1,43 @@
-import Axios from 'axios';
-import { PayPalButton } from 'react-paypal-button-v2';
-import React, { useEffect, useState } from 'react';
+import Tracking from '../components/Tracking';
+import BuyAgain from '../components/BuyAgain';
+import { OrderRequests, Fulfillment, useOrderService } from '../components/OrderService';
+import { orderMessage, orderStatus, paymentStatus } from '../utils/orders';
+import { downloadInvoice } from '../utils/invoice';
+import OnlinePayment from '../components/OnlinePayment';
+import { cash, mixedCart, paymentIcon } from '../utils/checkout';
+import { itemKey, productLink } from '../utils/cartItem';
+import React, { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Link, useParams } from 'react-router-dom';
 
 import {
   deliverOrder,
   detailsOrder,
-  payOrder,
 } from '../actions/orderActions';
 
 import LoadingBox from '../components/LoadingBox';
 import MessageBox from '../components/MessageBox';
+import OrderTotals from '../components/OrderTotals';
+import ShippingDetails from '../components/ShippingDetails';
 
 import {
   ORDER_DELIVER_RESET,
   ORDER_PAY_RESET,
 } from '../constants/orderConstants';
 
-export default function OrderScreen(props) {
+export default function OrderScreen() {
   const params = useParams();
   const { id: orderId } = params;
 
-  const [sdkReady, setSdkReady] = useState(false);
 
   const orderDetails = useSelector((state) => state.orderDetails);
   const { order, loading, error } = orderDetails;
+  const service = useOrderService(order);
 
   const userSignin = useSelector((state) => state.userSignin);
   const { userInfo } = userSignin;
 
-  const orderPay = useSelector((state) => state.orderPay);
-  const {
-    loading: loadingPay,
-    error: errorPay,
-    success: successPay,
-  } = orderPay;
+  const successPay = useSelector((state) => state.orderPay.success);
 
   const orderDeliver = useSelector((state) => state.orderDeliver);
   const {
@@ -47,57 +49,24 @@ export default function OrderScreen(props) {
   const dispatch = useDispatch();
 
   useEffect(() => {
-    const addPayPalScript = async () => {
-      const { data } = await Axios.get('/api/config/paypal');
+    dispatch({ type: ORDER_PAY_RESET });
+    dispatch({ type: ORDER_DELIVER_RESET });
+    dispatch(detailsOrder(orderId));
+  }, [dispatch, orderId]);
 
-      const script = document.createElement('script');
-      script.type = 'text/javascript';
-      script.src = `https://www.paypal.com/sdk/js?client-id=${data}`;
-      script.async = true;
-
-      script.onload = () => {
-        setSdkReady(true);
-      };
-
-      document.body.appendChild(script);
-    };
-
-    if (
-      !order ||
-      successPay ||
-      successDeliver ||
-      (order && order._id !== orderId)
-    ) {
+  useEffect(() => {
+    if (successPay || successDeliver) {
       dispatch({ type: ORDER_PAY_RESET });
       dispatch({ type: ORDER_DELIVER_RESET });
       dispatch(detailsOrder(orderId));
-    } else {
-      if (!order.isPaid) {
-        if (!window.paypal) {
-          addPayPalScript();
-        } else {
-          setSdkReady(true);
-        }
-      }
     }
-  }, [
-    dispatch,
-    orderId,
-    sdkReady,
-    successPay,
-    successDeliver,
-    order,
-  ]);
-
-  const successPaymentHandler = (paymentResult) => {
-    dispatch(payOrder(order, paymentResult));
-  };
+  }, [dispatch, orderId, successPay, successDeliver]);
 
   const deliverHandler = () => {
     dispatch(deliverOrder(order._id));
   };
 
-  if (loading) {
+  if (loading || (!error && order?._id !== orderId)) {
     return <LoadingBox />;
   }
 
@@ -111,101 +80,36 @@ export default function OrderScreen(props) {
 
   return (
     <div className="order-page">
-
-      {/* ==============================
-          FIX ORDER SUMMARY POSITION
-      =============================== */}
-
-
-      {/* ==============================
-          HEADER
-      =============================== */}
-
       <div className="order-header">
-
         <div>
-          <span className="section-label">
-            ORDER DETAILS
-          </span>
-
+          <span className="section-label">ORDER DETAILS</span>
           <h1>Order Details</h1>
-
-          <p>
-            Order #{order._id}
-          </p>
+          <p>Order #{order._id}</p>
         </div>
-
-        <Link
-          to="/"
-          className="continue-shopping-link"
-        >
+        <Link to="/" className="continue-shopping-link">
           ← Continue Shopping
         </Link>
-
       </div>
 
-
-      {/* ==============================
-          SUCCESS BANNER
-      =============================== */}
-
-      <div className="order-success-banner">
-
-        <div className="success-icon">
-          ✓
-        </div>
-
+      <div className={'order-success-banner' + (order.cancelledAt ? ' cancelled' : '')}>
+        <div className="success-icon">{order.cancelledAt ? '×' : '✓'}</div>
         <div>
-          <h2>
-            Order Confirmed
-          </h2>
-
-          <p>
-            Your order has been successfully placed.
-          </p>
+          <h2>{orderStatus(order)}</h2>
+          <p>{orderMessage(order)}</p>
         </div>
-
       </div>
-
-
-      {/* ==============================
-          MAIN ORDER LAYOUT
-      =============================== */}
 
       <div className="order-layout">
-
-        {/* ============================
-            LEFT SIDE
-        ============================= */}
-
         <div className="order-main">
-
-          {/* ==========================
-              SHIPPING
-          =========================== */}
-
           <div className="order-section-card">
-
             <div className="order-section-header">
-
               <div className="order-section-title">
-
-                <div className="order-number">
-                  01
-                </div>
-
+                <div className="order-number">01</div>
                 <div>
-                  <h2>
-                    Shipping Address
-                  </h2>
-
-                  <span>
-                    Delivery information
-                  </span>
+                  <h2>Shipping Address</h2>
+                  <span>Delivery information</span>
                 </div>
-
               </div>
-
               <span
                 className={
                   order.isDelivered
@@ -213,77 +117,34 @@ export default function OrderScreen(props) {
                     : 'status-badge pending'
                 }
               >
-                {order.isDelivered
-                  ? '✓ Delivered'
-                  : '● Processing'}
+                {orderStatus(order)}
               </span>
-
             </div>
-
 
             <div className="order-divider"></div>
 
-
             <div className="shipping-details">
-
-              <strong>
-                {order.shippingAddress.fullName}
-              </strong>
-
-              <p>
-                {order.shippingAddress.address}
-                <br />
-
-                {order.shippingAddress.city},{' '}
-                {order.shippingAddress.postalCode}
-                <br />
-
-                {order.shippingAddress.country}
-              </p>
-
+              <ShippingDetails address={order.shippingAddress} />
+              {order.delivery === 'Express' && <p>Express delivery</p>}
+              {order.giftWrap && <p>Gift wrapping requested</p>}
             </div>
-
-
+            <Tracking order={order} />
             {order.isDelivered ? (
               <div className="order-status success-status">
-                ✓ Delivered at {order.deliveredAt}
+                ✓ Delivered {new Date(order.deliveredAt).toLocaleString()}
               </div>
-            ) : (
-              <div className="order-status pending-status">
-                ⏳ Your order is being processed
-              </div>
-            )}
-
+            ) : null}
           </div>
 
-
-          {/* ==========================
-              PAYMENT
-          =========================== */}
-
           <div className="order-section-card">
-
             <div className="order-section-header">
-
               <div className="order-section-title">
-
-                <div className="order-number">
-                  02
-                </div>
-
+                <div className="order-number">02</div>
                 <div>
-                  <h2>
-                    Payment Method
-                  </h2>
-
-                  <span>
-                    Selected payment option
-                  </span>
+                  <h2>Payment Method</h2>
+                  <span>Selected payment option</span>
                 </div>
-
               </div>
-
-
               <span
                 className={
                   order.isPaid
@@ -291,300 +152,118 @@ export default function OrderScreen(props) {
                     : 'status-badge pending'
                 }
               >
-                {order.isPaid
-                  ? '✓ Paid'
-                  : '● Unpaid'}
+                {paymentStatus(order)}
               </span>
-
             </div>
-
 
             <div className="order-divider"></div>
 
-
             <div className="payment-method-display">
-
               <div className="payment-method-icon">
-                {order.paymentMethod === 'PayPal'
-                  ? 'P'
-                  : 'S'}
+                {paymentIcon(order.paymentMethod)}
               </div>
-
               <div>
-
-                <strong>
-                  {order.paymentMethod}
-                </strong>
-
+                <strong>{order.paymentMethod}</strong>
                 <span>
-                  {order.isPaid
-                    ? `Paid at ${order.paidAt}`
-                    : 'Payment required'}
+                  {order.cancelledAt ? paymentStatus(order) : order.isPaid
+                    ? 'Paid ' + new Date(order.paidAt).toLocaleString()
+                    : order.paymentMethod === cash ? 'Pay on arrival' : 'Payment required'}
                 </span>
-
               </div>
-
             </div>
-
-
-            {/* PAYMENT */}
-
-            {!order.isPaid && (
-              <div className="payment-box">
-
-                <div className="payment-box-title">
-                  Complete your payment
-                </div>
-
-
-                {!sdkReady ? (
-                  <LoadingBox />
-                ) : (
-                  <>
-
-                    {errorPay && (
-                      <MessageBox variant="danger">
-                        {errorPay}
-                      </MessageBox>
-                    )}
-
-
-                    {loadingPay && (
-                      <LoadingBox />
-                    )}
-
-
-                    <PayPalButton
-                      amount={order.totalPrice}
-                      onSuccess={successPaymentHandler}
-                    />
-
-                  </>
-                )}
-
-              </div>
+            {!order.cancelledAt && !order.isPaid && order.paymentMethod !== cash && userInfo?._id === order.user && (
+              <OnlinePayment key={order._id} order={order} />
             )}
-
           </div>
 
-
-          {/* ==========================
-              ORDER ITEMS
-          =========================== */}
-
           <div className="order-section-card">
-
             <div className="order-section-header">
-
               <div className="order-section-title">
-
-                <div className="order-number">
-                  03
-                </div>
-
+                <div className="order-number">03</div>
                 <div>
-                  <h2>
-                    Order Items
-                  </h2>
-
+                  <h2>Order Items</h2>
                   <span>
                     {order.orderItems.length}{' '}
                     {order.orderItems.length === 1
                       ? 'product'
                       : 'products'}
                   </span>
-
                 </div>
-
               </div>
-
             </div>
-
 
             <div className="order-divider"></div>
 
-
             <div className="order-items">
-
               {order.orderItems.map((item) => (
-
-                <div
-                  className="order-item"
-                  key={item.product}
-                >
-
-                  <Link
-                    to={`/product/${item.product}`}
-                  >
-                    <img
-                      src={item.image}
-                      alt={item.name}
-                    />
+                <div className="order-item" key={itemKey(item)}>
+                  <Link to={productLink(item)}>
+                    <img src={item.image} alt={item.name} />
                   </Link>
-
-
                   <div className="order-item-info">
-
                     <Link
-                      to={`/product/${item.product}`}
+                      to={productLink(item)}
                       className="order-item-name"
                     >
                       {item.name}
                     </Link>
-
-                    <span>
-                      Quantity: {item.qty}
-                    </span>
-
+                    {mixedCart(order.orderItems) && <span>Sold by {item.sellerName}</span>}
+                    {item.variantLabel && <span>{item.variantLabel}</span>}
+                    <span>Quantity: {item.qty}</span>
+                    {service.owner && order.orderItems.length > 1 && <BuyAgain items={[item]} />}
                   </div>
-
-
                   <div className="order-item-price">
-                    $
-                    {(
-                      item.qty * item.price
-                    ).toFixed(2)}
+                    ${(item.qty * item.price).toFixed(2)}
                   </div>
-
                 </div>
-
               ))}
-
             </div>
-
+            <OrderRequests service={service} />
           </div>
-
         </div>
 
-
-        {/* ==============================
-            RIGHT SIDE
-            YOUR ORDER
-        =============================== */}
-
         <aside className="order-summary-card">
+          <span className="section-label">YOUR ORDER</span>
+          <h2>Order Summary</h2>
 
-          <span className="section-label">
-            YOUR ORDER
-          </span>
-
-          <h2>
-            Order Summary
-          </h2>
-
-
-          <div className="summary-row">
-
-            <span>
-              Items
-            </span>
-
-            <strong>
-              ${order.itemsPrice.toFixed(2)}
-            </strong>
-
-          </div>
-
-
-          <div className="summary-row">
-
-            <span>
-              Shipping
-            </span>
-
-            <strong
-              className={
-                order.shippingPrice === 0
-                  ? 'free'
-                  : ''
-              }
-            >
-              {order.shippingPrice === 0
-                ? 'FREE'
-                : `$${order.shippingPrice.toFixed(2)}`}
-            </strong>
-
-          </div>
-
-
-          <div className="summary-row">
-
-            <span>
-              Tax
-            </span>
-
-            <strong>
-              ${order.taxPrice.toFixed(2)}
-            </strong>
-
-          </div>
-
-
-          <div className="summary-divider"></div>
-
-
-          <div className="summary-total">
-
-            <span>
-              Total
-            </span>
-
-            <strong>
-              ${order.totalPrice.toFixed(2)}
-            </strong>
-
-          </div>
-
-
-          {/* ==========================
-              ADMIN DELIVERY
-          =========================== */}
+          <OrderTotals {...order} />
+          {order.refundedPrice > 0 && (
+            <div className="summary-row"><span>Refunded</span><strong>${order.refundedPrice.toFixed(2)}</strong></div>
+          )}
+          {!order.sellerView && (
+            <div className="order-tools">
+              <button className="list-link invoice-download" type="button"
+                onClick={() => downloadInvoice(order)}>Download PDF invoice</button>
+              {service.owner && <BuyAgain items={order.orderItems} />}
+            </div>
+          )}
+          <Fulfillment service={service} />
 
           {userInfo &&
             userInfo.isAdmin &&
-            order.isPaid &&
-            !order.isDelivered && (
-
+            (order.isPaid || order.paymentMethod === cash) &&
+            !order.isDelivered && !order.cancelledAt && (
               <div className="admin-delivery-box">
-
-                <span>
-                  ADMIN ACTION
-                </span>
-
-
-                {loadingDeliver && (
-                  <LoadingBox />
-                )}
-
-
+                <span>ADMIN ACTION</span>
+                {loadingDeliver && <LoadingBox />}
                 {errorDeliver && (
-                  <MessageBox variant="danger">
-                    {errorDeliver}
-                  </MessageBox>
+                  <MessageBox variant="danger">{errorDeliver}</MessageBox>
                 )}
-
-
                 <button
                   type="button"
                   className="admin-deliver-button"
+                  disabled={service.busy || loadingDeliver}
                   onClick={deliverHandler}
                 >
-                  ✓ Mark as Delivered
+                  {order.isPaid ? '✓ Mark as Delivered' : 'Confirm cash collected and delivered'}
                 </button>
-
               </div>
-
             )}
-
-
           <div className="secure-checkout">
             🔒 Secure & encrypted checkout
           </div>
-
         </aside>
-
       </div>
-
     </div>
   );
 }

@@ -1,0 +1,152 @@
+.payment-card {
+  background: white;
+  border: 1px solid #e1e7ee;
+  border-radius: 18px;
+  padding: 35px;
+  max-width: 750px;
+  margin: 0 auto;
+  box-shadow: 0 12px 35px rgba(20, 47, 74, 0.08);
+}
+
+.payment-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding-bottom: 25px;
+  margin-bottom: 25px;
+  border-bottom: 1px solid #e8edf2;
+}
+
+.payment-card-header h2 {
+  margin: 0;
+  color: #142f4a;
+  font-size: 23px;
+}
+
+.payment-card-header p {
+  margin: 7px 0 0;
+  color: #718096;
+}
+
+.payment-option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 20px;
+  margin-bottom: 15px;
+  border: 2px solid #e2e8f0;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  background: white;
+}
+
+.payment-option:hover {
+  border-color: #f7b82b;
+  background: #fffdf7;
+}
+
+.payment-option.selected {
+  border-color: #f7b82b;
+  background: #fffaf0;
+  box-shadow: 0 5px 15px rgba(247, 184, 43, 0.12);
+}
+
+.payment-option input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  padding: 0;
+  clip-path: inset(50%);
+}
+
+.payment-option:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.payment-icon {
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 23px;
+  font-weight: 800;
+}
+
+.paypal-icon {
+  background: #e8f0ff;
+  color: #174ea6;
+}
+
+.stripe-icon {
+  background: #eee9ff;
+  color: #635bff;
+}
+
+.payment-info {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: 1;
+}
+
+.payment-info strong {
+  color: #142f4a;
+  font-size: 17px;
+}
+
+.payment-info span {
+  color: #718096;
+  font-size: 14px;
+}
+
+.payment-check {
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #e5e7eb;
+  color: transparent;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.payment-option.selected .payment-check {
+  background: #f7b82b;
+  color: #142f4a;
+}
+
+.payment-card .continue-button {
+  margin-top: 15px;
+}
+
+@media (max-width: 700px) {
+  .payment-card {
+    padding: 22px;
+    margin: 0;
+  }
+
+  .payment-card-header {
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  .payment-option {
+    padding: 15px;
+    gap: 12px;
+  }
+
+  .payment-icon {
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+  }
+}

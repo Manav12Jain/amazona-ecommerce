@@ -1,0 +1,159 @@
+/* Account, bag, checkout and management screens */
+#root main > div { font-family: var(--body); }
+#root main :is(h1,h2,h3,h4,label,.cart-item-price,.summary-total,.summary-title,.summary-row,
+  .review-content,.order-number,.place-order-total,.payment-info,.order-row,.user-row,.business) {
+  color: var(--ink);
+}
+#root main :is(.cart-header,.checkout-header,.order-header,.profile-header,.dashboard-header,
+  .orders-header,.users-header,.products-header,.order-history-header,.signin-heading,
+  .product-edit-header,.user-edit-header,.business-header,.wishlist-header) :is(h1,h2) {
+  font: 900 clamp(26px,3.3vw,54px)/1 var(--display);
+  text-transform: uppercase;
+  letter-spacing: -.045em;
+  overflow-wrap: anywhere;
+}
+#root main :is(.cart-summary,.shipping-card,.payment-card,.review-card,.place-order-summary,
+  .review-form,.product-edit-card,.user-edit-card,.dashboard-section,.dashboard-card,
+  .order-section-card,.order-summary-card,.orders-card,.users-card,.order-history-card,
+  .products-table-card,.profile-card,.profile-info-card,.profile-security-card,.seller-hero,
+  .seller-empty,.orders-empty,.users-empty,.order-history-empty,.saved-product,
+  .tracking,.signin-container,.order-success-banner:not(.cancelled),.shopping-matches a),
+#root .delivery-dialog {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--ink);
+  transform: none;
+}
+#root .delivery-dialog { background: var(--paper); }
+#root main :is(.order-success-banner:not(.cancelled),.seller-hero,.profile-security-card) :is(p,span,h1,h2,h3,strong,a) { color: var(--ink); }
+#root main :is(.cart-items-header,.orders-table-header,.users-table-header,.order-history-table-header,
+  .products-table thead,.location-section,.payment-box,.permission-option,.edit-section-icon,
+  .profile-icon,.product-section-icon,.dashboard-badge,.order-count,.orders-count,.users-count,
+  .products-page-info,.order-icon,.history-order-icon,.seller-stat,.profile-avatar,
+  .user-avatar,.security-icon,.permission-icon,.image-section-icon,.description-icon,
+  .order-number,.product-edit-actions,.user-edit-actions,.dashboard-card .section-icon,
+  .order-summary-card .summary-title,.secure-badge,.product-image-preview,.seller-contact) {
+  background: var(--shade);
+  border-color: var(--line);
+  border-radius: 0;
+  color: var(--ink);
+  box-shadow: none;
+}
+#root main :is(.users-table-header,.orders-table-header,.order-history-table-header,.products-table thead,
+  .orders-count,.users-count,.order-count,.products-page-info,.cart-summary,.place-order-summary,
+  .seller-stat,.summary-row,.summary-total,.summary-title,.payment-info,.cart-item-price,
+  .shipping-card-header,.payment-card-header,.review-card-header,.product-name-info) :is(th,h3,strong,b,span,small,p) { color: inherit; }
+#root main :is(select,textarea,input:not([type=radio],[type=checkbox],[type=range],[type=color])),
+#root .delivery-dialog input {
+  border: 1px solid #bdbdbb;
+  background: #ffffff45;
+  box-shadow: none;
+  border-radius: 0;
+  color: var(--ink);
+  max-width: 100%;
+  box-sizing: border-box;
+}
+#root main :is(select,textarea,input):focus { border-color: var(--ink); outline-offset: 1px; }
+#root main :is(input[type=radio],input[type=checkbox]) { accent-color: var(--black); }
+#root main :is(button,.pagination-number,.biz-tabs a,.payment-option,.map-button,.register-box,
+  .saved-product img,.review-item img,.order-item img,.cart-product-image,.shopping-matches img,.brand-badge) {
+  border-radius: 0;
+  box-shadow: none;
+}
+#root :is(.checkout-button,.signin-button,.continue-button,.add-cart-button,.place-order-button,
+  .save-product-button,.submit-review-button,.save-user-button,.profile-update-button,
+  .cart-shop-button,.signin-review-box a,.history-details-button,.order-details-button,
+  .create-product-button,.user-edit-button,.admin-deliver-button,.seller-back-button,
+  .business form button:first-of-type,.business button[aria-pressed=true],.pagination-number.active,
+  .chatbox > button,.chatbox button.primary,.review-number,.success-icon,.section-icon) {
+  background: var(--ink);
+  color: white;
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  box-shadow: none;
+  transform: none;
+}
+#root :is(.checkout-button,.signin-button,.continue-button,.add-cart-button,.place-order-button,
+  .save-product-button,.submit-review-button,.save-user-button,.profile-update-button,
+  .cart-shop-button,.signin-review-box a,.history-details-button,.order-details-button,
+  .create-product-button,.user-edit-button,.admin-deliver-button,.seller-back-button,.chatbox > button):hover {
+  background: #414140;
+  color: white;
+}
+#root main :is(.map-button,.wishlist-action,.list-link,.back-users-button,.back-product-button,
+  .cancel-edit-button,.cancel-product-button,.biz-tabs a,.business button:not([aria-pressed=true]):not(form button:first-of-type),
+  .register-box a,.pagination-number:not(.active)) {
+  color: var(--ink);
+  border-color: var(--line);
+  background: transparent;
+  box-shadow: none;
+  border-radius: 0;
+  transform: none;
+}
+#root main :is(.register-box a,.list-link,.back-link,.continue-shopping,.wishlist-action,.seller-box a) { text-decoration: underline; text-underline-offset: 3px; }
+#root main :is(.map-button,.business button:not([aria-pressed=true]),.biz-tabs a,.wishlist-action):hover { color: var(--black); background: #dfdfdd; }
+#root .cart-item { box-sizing: border-box; border-bottom-color: var(--line); }
+#root .cart-product-name { color: var(--ink); font-weight: 600; }
+#root :is(.cart-product-image,.review-item img,.order-item img) { object-fit: contain; mix-blend-mode: multiply; border: 1px solid var(--line); }
+#root main :is(.cart-summary,.place-order-summary,.order-summary-card) { background: transparent; border-color: #979795; }
+#root main :is(.summary-divider,.review-card-header,.shipping-card-header,.order-divider,.payment-card-header,
+  .review-item,.order-item,.user-row,.order-row,.order-history-row,.place-order-total) { border-color: var(--line); }
+#root .checkout-steps > div { border-top: 1px solid var(--line); color: var(--muted); }
+#root .checkout-steps > div.active { border-top: 2px solid var(--ink); color: var(--ink); }
+#root .payment-option { border: 1px solid var(--line); background: transparent; }
+#root :is(.payment-option,.permission-option):is(.selected,.admin-selected,.permission-selected,:hover) {
+  background: var(--shade);
+  border-color: var(--ink);
+  box-shadow: none;
+  transform: none;
+}
+#root main :is(.permission-check,.payment-check) {
+  color: transparent;
+  border-radius: 0;
+  background: transparent;
+  border: 1px solid var(--line);
+  flex-shrink: 0;
+}
+#root main :is(.payment-option.selected .payment-check,.permission-selected .permission-check,.admin-selected .permission-check) { background: var(--ink); border-color: var(--ink); color: white; }
+#root .signin-page { background: transparent; padding-block: 32px 72px; min-height: auto; }
+#root .signin-brand {
+  background: linear-gradient(#10101073,#101010b8),var(--fashion-street) center / cover;
+  border-radius: 0;
+}
+#root .signin-brand::before, #root .signin-brand::after { background: none; }
+#root .signin-brand :is(h1,p,span,.brand-badge,.brand-features div) { color: white; }
+#root .signin-brand h1 { font: 900 clamp(30px,3vw,52px)/1 var(--display); text-transform: uppercase; letter-spacing: -.05em; }
+#root :is(.signin-form-wrapper,.register-box) { background: transparent; border-color: var(--line); }
+#root main .chatbox > button { border-radius: 50%; height: 44px; width: 44px; padding: 0; }
+#root .chatbox .card { background: var(--paper); border-radius: 0; border: 1px solid var(--ink); }
+@media (min-width: 1100px) {
+  #root .cart-page { max-width: min(1440px,92vw); padding-inline: 0; }
+  #root .cart-layout { grid-template-columns: minmax(0,1fr) min(32vw,440px); gap: var(--gap); }
+  #root .cart-items { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--gap); }
+  #root .cart-items-header { display: flex; background: none; border-bottom: 1px solid var(--line); padding-left: 0; }
+  #root .cart-item {
+    grid-template-columns: minmax(0,1fr) 78px;
+    gap: 14px;
+    align-items: start;
+    padding: 0 0 20px;
+    align-content: start;
+    border-bottom: 1px solid var(--line);
+  }
+  #root .cart-item > a { grid-area: 1 / 1; }
+  #root .cart-product-image { width: 100%; height: auto; aspect-ratio: 4/5; }
+  #root .cart-product-info { grid-area: 2 / 1; min-width: 0; overflow-wrap: anywhere; }
+  #root .cart-quantity { grid-area: 1 / 2; width: 100%; align-self: center; }
+  #root .cart-item-price { grid-area: 2 / 2; margin-top: 5px; padding: 0; font-size: 16px; }
+}
+@media (max-width: 700px) {
+  #root .cart-items { box-sizing: border-box; padding: 0; }
+  #root .cart-item { grid-template-columns: minmax(0,1fr) minmax(0,1.1fr); padding-inline: 0; gap: 14px; }
+  #root .cart-item > a { grid-area: 1 / 1 / 4 / 2; align-self: start; }
+  #root .cart-product-image { width: 100%; height: auto; aspect-ratio: 4/5; box-sizing: border-box; }
+  #root .cart-item-price { margin-top: 0; }
+  #root main :is(.shipping-card,.payment-card,.review-card,.place-order-summary,.cart-summary,.order-section-card,.order-summary-card) { padding: 18px; }
+  #root main :is(input,select,textarea) { font-size: 16px; }
+  #root main :is(.extra-filters select,.cart-quantity select) { font-size: 13px; }
+}

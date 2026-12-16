@@ -1,0 +1,275 @@
+.product-gallery {
+  min-width: 0;
+  flex-direction: column;
+}
+
+.gallery-main {
+  position: relative;
+  padding: 0;
+  border: 0;
+  cursor: zoom-in;
+}
+
+.gallery-main:hover,
+.gallery-viewport:hover {
+  border: 0;
+}
+
+.gallery-main i {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  border-radius: 50%;
+  padding: 10px;
+  background: white;
+  color: #18324a;
+  opacity: 0;
+}
+
+.gallery-main:hover i,
+.gallery-main:focus-visible i {
+  opacity: 1;
+}
+
+.gallery-thumbnails {
+  display: flex;
+  align-self: stretch;
+  overflow-x: auto;
+  gap: 10px;
+  padding: 12px 2px 4px;
+}
+
+.gallery-thumbnails button {
+  flex: 0 0 62px;
+  height: 66px;
+  background: white;
+  padding: 3px;
+  border-radius: 9px;
+  border: 1px solid #d6dce2;
+}
+
+.gallery-thumbnails img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.gallery-dialog {
+  width: min(92vw, 1040px);
+  max-width: 96vw;
+  max-height: 94vh;
+  border: 0;
+  padding: 0;
+  color: #18324a;
+  border-radius: 14px;
+}
+
+.gallery-dialog::backdrop {
+  background: rgba(15, 33, 51, 0.8);
+}
+
+.gallery-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+}
+
+.gallery-toolbar button {
+  height: 40px;
+  min-width: 40px;
+  border: 1px solid #d6dce2;
+  color: #18324a;
+  font-size: 24px;
+  padding: 0 10px;
+}
+
+.gallery-toolbar .gallery-zoom {
+  margin-left: auto;
+  font-size: 14px;
+}
+
+.gallery-viewport {
+  display: block;
+  width: 100%;
+  height: 75vh;
+  height: 75dvh;
+  overflow: auto;
+  padding: 0;
+  border: 0;
+  background: white;
+  cursor: zoom-in;
+}
+
+.gallery-viewport img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: contain;
+}
+
+.gallery-viewport[aria-pressed="true"] {
+  cursor: zoom-out;
+}
+
+.gallery-viewport[aria-pressed="true"] img {
+  width: 200%;
+  height: 200%;
+}
+
+.offer-details {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin-top: 5px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #b22d41;
+}
+
+.offer-details del {
+  color: #657383;
+  font-weight: 400;
+}
+
+.product-price-large .offer-details {
+  font-size: 16px;
+}
+
+.product-bottom:has(.offer-details) {
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.variant-picker fieldset {
+  margin: 0 0 16px;
+  border: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.variant-picker legend,
+.product-specifications caption {
+  padding: 0;
+  color: #152f46;
+  font-weight: 700;
+  text-align: left;
+}
+
+.variant-picker button {
+  background: white;
+  border: 1px solid #d6dce2;
+  color: #18324a;
+  padding: 10px 14px;
+  margin: 7px 7px 0 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  border-radius: 8px;
+}
+
+.variant-picker .variant-sold-out {
+  color: #6a7380;
+  text-decoration: line-through;
+}
+
+.variant-picker button[aria-pressed="true"],
+.gallery-thumbnails button[aria-pressed="true"] {
+  background: #fff8e5;
+  border-color: #e5a610;
+  box-shadow: inset 0 0 0 1px #e5a610;
+}
+
+.product-specifications {
+  width: 100%;
+  margin-top: 20px;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 14px;
+  color: #405166;
+}
+
+.product-specifications caption {
+  margin-bottom: 8px;
+  font-size: 16px;
+}
+
+.product-specifications th,
+.product-specifications td {
+  padding: 10px;
+  border-bottom: 1px solid #e8edf2;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+.product-specifications th {
+  background: #f6f8fa;
+  width: 36%;
+  color: #18324a;
+}
+
+.option-row,
+.extra-image {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 12px;
+  align-items: center;
+  padding: 14px 0;
+  border-top: 1px solid #edf1f5;
+  margin-bottom: 10px;
+}
+
+.extra-image {
+  display: flex;
+}
+
+.extra-image img {
+  width: 60px;
+  height: 60px;
+  object-fit: contain;
+}
+
+.extra-image .product-input-group {
+  flex: 1;
+  min-width: 0;
+}
+
+.option-editor .product-input-group {
+  margin: 0;
+  min-width: 0;
+}
+
+.option-editor .gallery-upload {
+  margin-top: 18px;
+}
+
+.option-editor input,
+.option-editor select {
+  margin-top: 6px;
+}
+
+.option-editor select {
+  width: 100%;
+  padding: 12px 6px;
+  border: 1px solid #d7e0e8;
+  border-radius: 8px;
+  background: #fbfcfd;
+  color: #173754;
+  font-size: 13px;
+}
+
+@media (max-width: 700px) {
+  .option-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .extra-image {
+    gap: 8px;
+  }
+
+  .product-gallery:has(.gallery-thumbnails) .gallery-main i {
+    opacity: 1;
+  }
+}

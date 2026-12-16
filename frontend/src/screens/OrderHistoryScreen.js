@@ -2,16 +2,20 @@ import React, { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { listOrderMine } from '../actions/orderActions';
+import { useOrderFilters, RequestLabel } from '../components/OrderFilters';
+import { orderStatus, paymentStatus } from '../utils/orders';
+import BuyAgain from '../components/BuyAgain';
 import LoadingBox from '../components/LoadingBox';
 import MessageBox from '../components/MessageBox';
 
-export default function OrderHistoryScreen(props) {
+export default function OrderHistoryScreen() {
   const navigate = useNavigate();
 
   const orderMineList = useSelector((state) => state.orderMineList);
   const { loading, error, orders } = orderMineList;
 
   const dispatch = useDispatch();
+  const { controls, visible } = useOrderFilters(orders);
 
   useEffect(() => {
     dispatch(listOrderMine());
@@ -19,49 +23,29 @@ export default function OrderHistoryScreen(props) {
 
   return (
     <div className="order-history-page">
-
-      {/* HEADER */}
       <div className="order-history-header">
         <div>
-          <span className="section-label">
-            YOUR ACCOUNT
-          </span>
-
+          <span className="section-label">YOUR ACCOUNT</span>
           <h1>My Orders</h1>
-
-          <p>
-            Track and manage your recent orders.
-          </p>
+          <p>Track and manage your recent orders.</p>
         </div>
 
         <div className="order-count">
-          <strong>{orders ? orders.length : 0}</strong>
+          <strong>{visible.length}</strong>
           <span>Orders</span>
         </div>
       </div>
-
-      {/* CONTENT */}
+      {controls}
       {loading ? (
         <LoadingBox />
       ) : error ? (
-        <MessageBox variant="danger">
-          {error}
-        </MessageBox>
+        <MessageBox variant="danger">{error}</MessageBox>
       ) : orders.length === 0 ? (
-
         /* EMPTY STATE */
         <div className="order-history-empty">
-
-          <div className="empty-order-icon">
-            📦
-          </div>
-
+          <div className="empty-order-icon">📦</div>
           <h2>No orders yet</h2>
-
-          <p>
-            You haven't placed any orders yet.
-          </p>
-
+          <p>You haven't placed any orders yet.</p>
           <button
             type="button"
             className="primary"
@@ -69,15 +53,10 @@ export default function OrderHistoryScreen(props) {
           >
             Start Shopping →
           </button>
-
         </div>
-
       ) : (
-
         /* ORDERS */
         <div className="order-history-card">
-
-          {/* TABLE HEADER */}
           <div className="order-history-table-header">
             <div>ORDER</div>
             <div>DATE</div>
@@ -86,43 +65,22 @@ export default function OrderHistoryScreen(props) {
             <div>DELIVERY</div>
             <div>ACTION</div>
           </div>
-
-          {/* ORDER ROWS */}
-          {orders.map((order) => (
-
-            <div
-              className="order-history-row"
-              key={order._id}
-            >
-
-              {/* ORDER */}
+          {visible.map((order) => (
+            <div className="order-history-row" key={order._id}>
               <div className="history-order-id">
-
-                <div className="history-order-icon">
-                  #
-                </div>
-
+                <div className="history-order-icon">#</div>
                 <div>
-                  <strong>
-                    {order._id.slice(-8)}
-                  </strong>
-
-                  <span>
-                    Order ID
-                  </span>
+                  <strong>{order._id.slice(-8)}</strong>
+                  <span>Order ID</span>
                 </div>
-
               </div>
 
-              {/* DATE */}
               <div className="history-date">
-
                 <strong>
                   {new Date(
                     order.createdAt
                   ).toLocaleDateString()}
                 </strong>
-
                 <span>
                   {new Date(
                     order.createdAt
@@ -131,75 +89,34 @@ export default function OrderHistoryScreen(props) {
                     minute: '2-digit',
                   })}
                 </span>
-
               </div>
 
-              {/* TOTAL */}
-              <div className="history-total">
-                ${order.totalPrice.toFixed(2)}
-              </div>
-
-              {/* PAYMENT */}
+              <div className="history-total">${order.totalPrice.toFixed(2)}</div>
               <div>
-
-                {order.isPaid ? (
-
-                  <span className="history-status paid">
-                    ✓ Paid
-                  </span>
-
-                ) : (
-
-                  <span className="history-status unpaid">
-                    • Unpaid
-                  </span>
-
-                )}
-
+                <span className={order.isPaid ? 'history-status paid' : 'history-status unpaid'}>
+                  {order.isPaid ? '✓ ' : '• '}{paymentStatus(order)}
+                </span>
               </div>
-
-              {/* DELIVERY */}
               <div>
-
-                {order.isDelivered ? (
-
-                  <span className="history-status delivered">
-                    ✓ Delivered
-                  </span>
-
-                ) : (
-
-                  <span className="history-status processing">
-                    • Processing
-                  </span>
-
-                )}
-
+                <span className={order.isDelivered ? 'history-status delivered' : 'history-status processing'}>
+                  {order.isDelivered ? '✓ ' : '• '}{orderStatus(order)}
+                </span>
+                <RequestLabel order={order} />
               </div>
-
-              {/* ACTION */}
               <div>
-
                 <button
                   type="button"
                   className="history-details-button"
-                  onClick={() =>
-                    navigate(`/order/${order._id}`)
-                  }
+                  onClick={() => navigate(`/order/${order._id}`)}
                 >
                   View Details →
                 </button>
-
+                <BuyAgain items={order.orderItems} />
               </div>
-
             </div>
-
           ))}
-
         </div>
-
       )}
-
     </div>
   );
 }

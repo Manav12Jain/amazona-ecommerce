@@ -1,0 +1,106 @@
+.search-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 9px;
+}
+
+.search-tools button {
+  flex: 1;
+  min-width: max-content;
+  padding: 9px 6px;
+  background: white;
+  color: #172b4d;
+  border: 1px solid #dce5ef;
+  border-radius: 7px;
+  font-size: 13px;
+}
+
+.search-tools button:hover, .search-tools button[aria-pressed="true"] {
+  background: #fff5dc;
+  border-color: #f5b43b;
+}
+
+.search-tools small {
+  order: 1;
+  width: 100%;
+}
+
+.price-dot {
+  display: inline-block;
+  background: #ffb444;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-left: 5px;
+  vertical-align: top;
+}
+
+.price-watch {
+  margin: 10px 0;
+}
+
+.price-watch small {
+  display: block;
+  color: #a53424;
+}
+
+.shopping-page .dashboard-card + .dashboard-card, .shopping-prompts {
+  margin-top: 18px;
+}
+
+.shopping-page .business input[hidden] {
+  display: none;
+}
+
+.shopping-page .business form small {
+  flex-basis: 100%;
+}
+
+.shopping-matches {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  gap: 12px;
+  margin: 14px 0;
+}
+
+.shopping-matches a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border: 1px solid #dce5ef;
+  padding: 14px;
+  border-radius: 10px;
+  color: #172b4d;
+}
+
+.shopping-matches a:hover {
+  border-color: #f5b43b;
+}
+
+.shopping-matches img {
+  width: 30%;
+  height: 115px;
+  object-fit: contain;
+}
+
+.shopping-matches p {
+  margin: 6px 0;
+}
+
+.flash-sales-panel select {
+  display: block;
+  margin-top: 7px;
+  width: 100%;
+}
+
+span.flash-clock {
+  display: block;
+  margin-top: 5px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  color: #b12704;
+  white-space: normal;
+}

@@ -1,4 +1,4 @@
-const {
+import {
   PRODUCT_LIST_REQUEST,
   PRODUCT_LIST_SUCCESS,
   PRODUCT_LIST_FAIL,
@@ -24,7 +24,7 @@ const {
   PRODUCT_REVIEW_CREATE_SUCCESS,
   PRODUCT_REVIEW_CREATE_FAIL,
   PRODUCT_REVIEW_CREATE_RESET,
-} = require('../constants/productConstants');
+} from '../constants/productConstants';
 
 export const productListReducer = (
   state = { loading: true, products: [] },
@@ -32,15 +32,18 @@ export const productListReducer = (
 ) => {
   switch (action.type) {
     case PRODUCT_LIST_REQUEST:
-      return { loading: true };
+      return { loading: true, requestId: action.requestId };
     case PRODUCT_LIST_SUCCESS:
+      if (action.requestId !== state.requestId) return state;
       return {
         loading: false,
         products: action.payload.products,
+        count: action.payload.count,
         pages: action.payload.pages,
         page: action.payload.page,
       };
     case PRODUCT_LIST_FAIL:
+      if (action.requestId !== state.requestId) return state;
       return { loading: false, error: action.payload };
     default:
       return state;

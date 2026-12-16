@@ -1,30 +1,31 @@
 import express from 'express';
 import expressAsyncHandler from 'express-async-handler';
+import { placeOrder, quote } from '../orderOptions.js';
+import { check, sellerView } from '../checkout/pricing.js';
+import actions, { deleteOrder } from '../orders/actions.js';
+import { notify } from '../orders/notifications.js';
+import { methods } from '../checkout/providers.js';
+import coupons from '../checkout/coupons.js';
+import payments from '../checkout/payments.js';
 import Order from '../models/orderModel.js';
 import User from '../models/userModel.js';
 import Product from '../models/productModel.js';
-import {
-  isAdmin,
-  isAuth,
-  isSellerOrAdmin,
-  mailgun,
-  payOrderEmailTemplate,
-} from '../utils.js';
+import { isAdmin, isAuth, isSellerOrAdmin } from '../utils.js';
+
 
 const orderRouter = express.Router();
+orderRouter.use('/coupons', coupons);
+orderRouter.use(payments);
+orderRouter.use(actions);
 orderRouter.get(
   '/',
   isAuth,
   isSellerOrAdmin,
   expressAsyncHandler(async (req, res) => {
-    const seller = req.query.seller || '';
-    const sellerFilter = seller ? { seller } : {};
-
-    const orders = await Order.find({ ...sellerFilter }).populate(
-      'user',
-      'name'
-    );
-    res.send(orders);
+    const seller = req.user.isAdmin ? req.query.seller : req.user._id;
+    const filter = seller ? { $or: [{ seller }, { 'orderItems.seller': seller }] } : {};
+    const orders = await Order.find(filter).populate('user', 'name').lean();
+    res.send(seller ? orders.map((order) => sellerView(order, seller)).filter(Boolean) : orders);
   })
 );
 
@@ -33,12 +34,19 @@ orderRouter.get(
   isAuth,
   isAdmin,
   expressAsyncHandler(async (req, res) => {
+    // Count all active orders, but recognize only collected payments net of refunds.
+    const net = { $cond: [
+      '$isPaid',
+      { $subtract: ['$totalPrice', { $ifNull: ['$refundedPrice', 0] }] },
+      0,
+    ] };
     const orders = await Order.aggregate([
+      { $match: { cancelledAt: null } },
       {
         $group: {
           _id: null,
           numOrders: { $sum: 1 },
-          totalSales: { $sum: '$totalPrice' },
+          totalSales: { $sum: net },
         },
       },
     ]);
@@ -51,11 +59,12 @@ orderRouter.get(
       },
     ]);
     const dailyOrders = await Order.aggregate([
+      { $match: { cancelledAt: null } },
       {
         $group: {
           _id: { $dateToString: { format: '%Y-%m-%d', date: '$createdAt' } },
           orders: { $sum: 1 },
-          sales: { $sum: '$totalPrice' },
+          sales: { $sum: net },
         },
       },
       { $sort: { _id: 1 } },
@@ -76,128 +85,44 @@ orderRouter.get(
   '/mine',
   isAuth,
   expressAsyncHandler(async (req, res) => {
-    const orders = await Order.find({ user: req.user._id });
+    const orders = await Order.find({ user: req.user._id }).sort({ createdAt: -1 });
     res.send(orders);
   })
 );
 
-orderRouter.post(
-  '/',
-  isAuth,
-  expressAsyncHandler(async (req, res) => {
-    if (req.body.orderItems.length === 0) {
-      res.status(400).send({ message: 'Cart is empty' });
-    } else {
-      const order = new Order({
-        seller: req.body.orderItems[0].seller,
-        orderItems: req.body.orderItems,
-        shippingAddress: req.body.shippingAddress,
-        paymentMethod: req.body.paymentMethod,
-        itemsPrice: req.body.itemsPrice,
-        shippingPrice: req.body.shippingPrice,
-        taxPrice: req.body.taxPrice,
-        totalPrice: req.body.totalPrice,
-        user: req.user._id,
-      });
-      const createdOrder = await order.save();
-      res
-        .status(201)
-        .send({ message: 'New Order Created', order: createdOrder });
-    }
-  })
-);
+orderRouter.post('/quote', isAuth, expressAsyncHandler(async (req, res) => {
+  const { prices } = await quote(req.body, null, req.user._id, true);
+  res.send(prices);
+}));
 
-orderRouter.get(
-  '/:id',
-  isAuth,
-  expressAsyncHandler(async (req, res) => {
-    const order = await Order.findById(req.params.id);
-    if (order) {
-      res.send(order);
-    } else {
-      res.status(404).send({ message: 'Order Not Found' });
-    }
-  })
-);
+orderRouter.post('/', isAuth, expressAsyncHandler(async (req, res) => {
+  check(methods()[req.body.paymentMethod] === true, 'Choose an available payment method.');
+  const order = await placeOrder(req.body, req.user._id);
+  void notify(order, 'Order placed');
+  res.status(201).send({ message: 'New Order Created', order });
+}));
 
-orderRouter.put(
-  '/:id/pay',
-  isAuth,
-  expressAsyncHandler(async (req, res) => {
-    const order = await Order.findById(req.params.id).populate(
-      'user',
-      'email name'
-    );
-    if (order) {
-      order.isPaid = true;
-      order.paidAt = Date.now();
-      order.paymentResult = {
-        id: req.body.id,
-        status: req.body.status,
-        update_time: req.body.update_time,
-        email_address: req.body.email_address,
-      };
-      const updatedOrder = await order.save();
-      try {
-        mailgun()
-          .messages()
-          .send(
-            {
-              from: 'Amazona <amazona@mg.yourdomain.com>',
-              to: `${order.user.name} <${order.user.email}>`,
-              subject: `New order ${order._id}`,
-              html: payOrderEmailTemplate(order),
-            },
-            (error, body) => {
-              if (error) {
-                console.log(error);
-              } else {
-                console.log(body);
-              }
-            }
-          );
-      } catch (err) {
-        console.log(err);
-      }
-
-      res.send({ message: 'Order Paid', order: updatedOrder });
-    } else {
-      res.status(404).send({ message: 'Order Not Found' });
-    }
-  })
-);
+orderRouter.get('/:id', isAuth, expressAsyncHandler(async (req, res) => {
+  const order = await Order.findById(req.params.id).lean();
+  if (order && (req.user.isAdmin || String(order.user) === req.user._id)) return res.send(order);
+  const view = order && req.user.isSeller && sellerView(order, req.user._id);
+  if (view) return res.send(view);
+  res.status(404).send({ message: 'Order Not Found' });
+}));
 
 orderRouter.delete(
   '/:id',
   isAuth,
   isAdmin,
   expressAsyncHandler(async (req, res) => {
-    const order = await Order.findById(req.params.id);
-    if (order) {
-      const deleteOrder = await order.remove();
-      res.send({ message: 'Order Deleted', order: deleteOrder });
-    } else {
-      res.status(404).send({ message: 'Order Not Found' });
-    }
+    const order = await deleteOrder(req.params.id);
+    res.send({ message: 'Order Deleted', order });
   })
 );
 
-orderRouter.put(
-  '/:id/deliver',
-  isAuth,
-  isAdmin,
-  expressAsyncHandler(async (req, res) => {
-    const order = await Order.findById(req.params.id);
-    if (order) {
-      order.isDelivered = true;
-      order.deliveredAt = Date.now();
-
-      const updatedOrder = await order.save();
-      res.send({ message: 'Order Delivered', order: updatedOrder });
-    } else {
-      res.status(404).send({ message: 'Order Not Found' });
-    }
-  })
-);
+orderRouter.use((error, req, res, next) => {
+  if (error.status) return res.status(error.status).send({ message: error.message });
+  next(error);
+});
 
 export default orderRouter;

@@ -1,15 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
-import socketIOClient from 'socket.io-client';
+import ChatMessages from '../components/ChatMessages';
+import { connectChat, loginToChat, scrollMessages } from '../utils/chat';
 import { useSelector } from 'react-redux';
 import MessageBox from '../components/MessageBox';
 
 let allUsers = [];
 let allMessages = [];
 let allSelectedUser = {};
-const ENDPOINT =
-  window.location.host.indexOf('localhost') >= 0
-    ? 'http://127.0.0.1:5000'
-    : window.location.host;
 
 export default function SupportScreen() {
   const [selectedUser, setSelectedUser] = useState({});
@@ -22,22 +19,12 @@ export default function SupportScreen() {
   const { userInfo } = userSignin;
 
   useEffect(() => {
-    if (uiMessagesRef.current) {
-      uiMessagesRef.current.scrollBy({
-        top: uiMessagesRef.current.clientHeight,
-        left: 0,
-        behavior: 'smooth',
-      });
-    }
+    scrollMessages(uiMessagesRef.current);
 
     if (!socket) {
-      const sk = socketIOClient(ENDPOINT);
+      const sk = connectChat();
       setSocket(sk);
-      sk.emit('onLogin', {
-        _id: userInfo._id,
-        name: userInfo.name,
-        isAdmin: userInfo.isAdmin,
-      });
+      loginToChat(sk, userInfo);
       sk.on('message', (data) => {
         if (allSelectedUser._id === data._id) {
           allMessages = [...allMessages, data];
@@ -110,34 +97,34 @@ export default function SupportScreen() {
     }
   };
 
+  const customers = users.filter((user) => user._id !== userInfo._id);
+
   return (
     <div className="row top full-container">
       <div className="col-1 support-users">
-        {users.filter((x) => x._id !== userInfo._id).length === 0 && (
+        {customers.length === 0 && (
           <MessageBox>No Online User Found</MessageBox>
         )}
         <ul>
-          {users
-            .filter((x) => x._id !== userInfo._id)
-            .map((user) => (
-              <li
-                key={user._id}
-                className={user._id === selectedUser._id ? '  selected' : '  '}
+          {customers.map((user) => (
+            <li
+              key={user._id}
+              className={user._id === selectedUser._id ? '  selected' : '  '}
+            >
+              <button
+                className="block"
+                type="button"
+                onClick={() => selectUser(user)}
               >
-                <button
-                  className="block"
-                  type="button"
-                  onClick={() => selectUser(user)}
-                >
-                  {user.name}
-                </button>
-                <span
-                  className={
-                    user.unread ? 'unread' : user.online ? 'online' : 'offline'
-                  }
-                />
-              </li>
-            ))}
+                {user.name}
+              </button>
+              <span
+                className={
+                  user.unread ? 'unread' : user.online ? 'online' : 'offline'
+                }
+              />
+            </li>
+          ))}
         </ul>
       </div>
       <div className="col-3 support-messages">
@@ -148,25 +135,14 @@ export default function SupportScreen() {
             <div className="row">
               <strong>Chat with {selectedUser.name} </strong>
             </div>
-            <ul ref={uiMessagesRef}>
-              {messages.length === 0 && <li>No message.</li>}
-              {messages.map((msg, index) => (
-                <li key={index}>
-                  <strong>{`${msg.name}: `}</strong> {msg.body}
-                </li>
-              ))}
-            </ul>
-            <div>
-              <form onSubmit={submitHandler} className="row">
-                <input
-                  value={messageBody}
-                  onChange={(e) => setMessageBody(e.target.value)}
-                  type="text"
-                  placeholder="type message"
-                />
-                <button type="submit">Send</button>
-              </form>
-            </div>
+            <ChatMessages
+              listRef={uiMessagesRef}
+              messages={messages}
+              messageBody={messageBody}
+              setMessageBody={setMessageBody}
+              onSubmit={submitHandler}
+              emptyMessage="No message."
+            />
           </div>
         )}
       </div>

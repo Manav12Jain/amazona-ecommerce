@@ -1,3 +1,4 @@
+import { storeRedirect } from '../utils/redirect';
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
@@ -5,14 +6,13 @@ import { signin } from '../actions/userActions';
 import LoadingBox from '../components/LoadingBox';
 import MessageBox from '../components/MessageBox';
 
-export default function SigninScreen(props) {
+export default function SigninScreen() {
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
   const { search } = useLocation();
-  const redirectInUrl = new URLSearchParams(search).get('redirect');
-  const redirect = redirectInUrl ? redirectInUrl : '/';
+  const redirect = storeRedirect(search);
 
   const userSignin = useSelector((state) => state.userSignin);
   const { userInfo, loading, error } = userSignin;
@@ -71,9 +71,7 @@ export default function SigninScreen(props) {
             {loading && <LoadingBox />}
 
             {error && (
-              <MessageBox variant="danger">
-                {error}
-              </MessageBox>
+              <MessageBox variant="danger">{error}</MessageBox>
             )}
 
             <div className="input-group">
@@ -119,7 +117,7 @@ export default function SigninScreen(props) {
                 track orders and more.
               </p>
 
-              <Link to={`/register?redirect=${redirect}`}>
+              <Link to={`/register?redirect=${encodeURIComponent(redirect)}`}>
                 Create your account
               </Link>
             </div>

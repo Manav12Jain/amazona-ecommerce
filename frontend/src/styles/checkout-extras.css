@@ -1,0 +1,97 @@
+.checkout-extra {
+  display: grid;
+  gap: 14px;
+  margin-bottom: 22px;
+  color: #142f4a;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.checkout-extra input:not([type="checkbox"]),
+.checkout-extra select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 12px;
+  font-size: 14px;
+  border: 1px solid #d5dde7;
+  border-radius: 9px;
+  background: #fbfcfe;
+  color: #142f4a;
+}
+
+.checkout-extra label {
+  min-width: 0;
+}
+
+.checkout-extra label > select,
+.coupon-fields input {
+  margin-top: 7px;
+}
+
+.checkout-extra form,
+.gift-option,
+.address-actions,
+.coupon-entry {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.gift-option input {
+  width: 17px;
+  height: 17px;
+  accent-color: #18324a;
+}
+
+.order-options,
+.address-book {
+  padding-bottom: 20px;
+  border-bottom: 1px solid #e8edf2;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.address-save {
+  margin: 0 0 20px;
+}
+
+.coupon-fields {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  align-items: end;
+}
+
+.address-actions,
+.coupon-entry {
+  flex-wrap: wrap;
+}
+
+.coupon-entry {
+  border-top: 1px solid #e8edf2;
+  padding: 18px 0;
+  overflow-wrap: anywhere;
+}
+
+.coupon-entry button {
+  margin-left: auto;
+}
+
+.summary-row.coupon-savings {
+  color: #07883f;
+  overflow-wrap: anywhere;
+}
+
+.payment-option:has(input:disabled) {
+  opacity: .68;
+  cursor: default;
+}
+
+.payment-icon.cod-icon {
+  background: #07883f;
+  color: white;
+}
+
+.product-name-info .stock-warning {
+  color: #ae430e;
+  font-weight: 600;
+}

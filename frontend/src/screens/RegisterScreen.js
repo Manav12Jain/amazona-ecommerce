@@ -1,3 +1,4 @@
+import { storeRedirect } from '../utils/redirect';
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
@@ -5,7 +6,7 @@ import { register } from '../actions/userActions';
 import LoadingBox from '../components/LoadingBox';
 import MessageBox from '../components/MessageBox';
 
-export default function RegisterScreen(props) {
+export default function RegisterScreen() {
   const navigate = useNavigate();
 
   const [name, setName] = useState('');
@@ -14,8 +15,7 @@ export default function RegisterScreen(props) {
   const [confirmPassword, setConfirmPassword] = useState('');
 
   const { search } = useLocation();
-  const redirectInUrl = new URLSearchParams(search).get('redirect');
-  const redirect = redirectInUrl ? redirectInUrl : '/';
+  const redirect = storeRedirect(search);
 
   const userRegister = useSelector((state) => state.userRegister);
   const { userInfo, loading, error } = userRegister;
@@ -41,21 +41,14 @@ export default function RegisterScreen(props) {
   return (
     <div className="signin-page">
       <div className="signin-container">
-
-        {/* LEFT BRANDING */}
         <div className="signin-brand">
           <div className="brand-content">
-
-            <div className="brand-badge">
-              AMAZONA
-            </div>
-
+            <div className="brand-badge">AMAZONA</div>
             <h1>
               Start Your
               <br />
               <span>Journey.</span>
             </h1>
-
             <p>
               Create your Amazona account and discover
               quality products from trusted sellers.
@@ -66,43 +59,25 @@ export default function RegisterScreen(props) {
               <div>✓ Shop from trusted sellers</div>
               <div>✓ Easy & secure checkout</div>
             </div>
-
           </div>
         </div>
 
-        {/* REGISTER FORM */}
         <div className="signin-form-wrapper">
           <form
             className="signin-form register-form"
             onSubmit={submitHandler}
           >
-
             <div className="signin-heading">
-              <span className="section-label">
-                JOIN AMAZONA
-              </span>
-
+              <span className="section-label">JOIN AMAZONA</span>
               <h2>Create Account</h2>
-
-              <p>
-                Create your account to start shopping.
-              </p>
+              <p>Create your account to start shopping.</p>
             </div>
-
             {loading && <LoadingBox />}
-
             {error && (
-              <MessageBox variant="danger">
-                {error}
-              </MessageBox>
+              <MessageBox variant="danger">{error}</MessageBox>
             )}
-
-            {/* NAME */}
             <div className="input-group">
-              <label htmlFor="name">
-                Full name
-              </label>
-
+              <label htmlFor="name">Full name</label>
               <input
                 type="text"
                 id="name"
@@ -113,12 +88,8 @@ export default function RegisterScreen(props) {
               />
             </div>
 
-            {/* EMAIL */}
             <div className="input-group">
-              <label htmlFor="email">
-                Email address
-              </label>
-
+              <label htmlFor="email">Email address</label>
               <input
                 type="email"
                 id="email"
@@ -129,12 +100,8 @@ export default function RegisterScreen(props) {
               />
             </div>
 
-            {/* PASSWORD */}
             <div className="input-group">
-              <label htmlFor="password">
-                Password
-              </label>
-
+              <label htmlFor="password">Password</label>
               <input
                 type="password"
                 id="password"
@@ -145,51 +112,33 @@ export default function RegisterScreen(props) {
               />
             </div>
 
-            {/* CONFIRM PASSWORD */}
             <div className="input-group">
-              <label htmlFor="confirmPassword">
-                Confirm password
-              </label>
-
+              <label htmlFor="confirmPassword">Confirm password</label>
               <input
                 type="password"
                 id="confirmPassword"
                 placeholder="Re-enter your password"
                 value={confirmPassword}
                 required
-                onChange={(e) =>
-                  setConfirmPassword(e.target.value)
-                }
+                onChange={(e) => setConfirmPassword(e.target.value)}
               />
             </div>
-
-            {/* REGISTER BUTTON */}
-            <button
-              className="signin-button"
-              type="submit"
-            >
+            <button className="signin-button" type="submit">
               {loading ? 'Creating Account...' : 'Create Account →'}
             </button>
 
-            {/* DIVIDER */}
             <div className="signin-divider">
               <span>ALREADY A CUSTOMER?</span>
             </div>
 
-            {/* SIGN IN */}
             <div className="register-box">
-              <p>
-                Already have an Amazona account?
-              </p>
-
-              <Link to={`/signin?redirect=${redirect}`}>
+              <p>Already have an Amazona account?</p>
+              <Link to={`/signin?redirect=${encodeURIComponent(redirect)}`}>
                 Sign in to your account
               </Link>
             </div>
-
           </form>
         </div>
-
       </div>
     </div>
   );

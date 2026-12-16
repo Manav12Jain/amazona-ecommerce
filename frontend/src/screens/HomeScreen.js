@@ -1,6 +1,11 @@
+import { useSaleRefresh, useSaleBoundary } from '../shopping/SaleClock';
 import React, { useEffect } from 'react';
 import 'react-responsive-carousel/lib/styles/carousel.min.css';
 import { Carousel } from 'react-responsive-carousel';
+import PromoBanner from '../components/PromoBanner';
+import { HomeCollections } from '../components/Discovery';
+import useCatalogData from '../utils/useCatalogData';
+import RecentlyViewed from '../components/RecentlyViewed';
 import Product from '../components/Product';
 import LoadingBox from '../components/LoadingBox';
 import MessageBox from '../components/MessageBox';
@@ -10,7 +15,10 @@ import { listTopSellers } from '../actions/userActions';
 import { Link } from 'react-router-dom';
 
 export default function HomeScreen() {
+  const saleRevision = useSaleRefresh();
   const dispatch = useDispatch();
+  const { data: collections = {} } = useCatalogData('discover');
+  useSaleBoundary(collections.nextSale);
 
   const productList = useSelector((state) => state.productList);
   const { loading, error, products = [] } = productList;
@@ -18,40 +26,21 @@ export default function HomeScreen() {
     (state) => state.userTopSellersList
   );
 
-const {
-  loading: loadingSellers,
-  error: errorSellers,
-  users: sellers = [],
-} = userTopSellersList;
+  const {
+    loading: loadingSellers,
+    error: errorSellers,
+    users: sellers = [],
+  } = userTopSellersList;
 
   useEffect(() => {
     dispatch(listProducts({}));
     dispatch(listTopSellers());
-  }, [dispatch]);
+  }, [dispatch, saleRevision]);
 
   return (
     <div className="home-page">
 
-      {/* HERO SECTION */}
-      <section className="hero-section">
-        <div className="hero-content">
-          <span className="hero-small-text">WELCOME TO AMAZONA</span>
-
-          <h1>
-            Discover Your
-            <span> Perfect Style</span>
-          </h1>
-
-          <p>
-            Explore quality products from trusted sellers,
-            all in one place.
-          </p>
-
-          <a href="#featured-products" className="hero-button">
-            Shop Now
-          </a>
-        </div>
-      </section>
+      <PromoBanner collections={collections} />
 
       {/* TOP SELLERS */}
       <section className="home-section">
@@ -143,6 +132,9 @@ const {
           </>
         )}
       </section>
+
+      <HomeCollections collections={collections} />
+      <RecentlyViewed />
 
       {/* BOTTOM PROMOTION */}
       <section className="promo-section">
